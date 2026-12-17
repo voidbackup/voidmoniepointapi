@@ -24,8 +24,7 @@ if (!$res || pg_num_rows($res) == 0) {
 }
 $u = pg_fetch_assoc($res);
 
-$stored = $u['pin'] ?? '';
-$ok = password_verify($pin, $stored) || $stored === $pin;
+$ok = password_verify($pin, $u['pin'] ?? '') || ($u['pin'] ?? '') === $pin;
 if (!$ok) {
     echo json_encode(['status' => 'error', 'success' => false, 'message' => 'Incorrect PIN']);
     exit;
@@ -46,7 +45,6 @@ if (!$activated) {
     }
 }
 
-// fake success (no real money movement). hook Flutterwave here later.
 if (!$activated) {
     pg_query_params($conn, "UPDATE users SET free_transfers_used = free_transfers_used + 1 WHERE phone_number = $1", [$phone]);
 }
