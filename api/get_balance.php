@@ -2,8 +2,13 @@
 header('Content-Type: application/json');
 header('Access-Control-Allow-Origin: *');
 
-$phone = preg_replace('/\D/', '', $_GET['phone_number'] ?? '');
-$uid   = $_GET['user_id'] ?? '';
+$phone = preg_replace('/\D/', '', $_GET['phone_number'] ?? $_POST['phone_number'] ?? '');
+$uid   = $_GET['user_id'] ?? $_POST['user_id'] ?? '';
+
+if (strlen($phone) === 11 && $phone[0] === '0') {
+    $phone = substr($phone, 1);
+}
+
 if (empty($phone) && empty($uid)) {
     echo json_encode(['success' => false, 'status' => 'error', 'message' => 'Phone number or User ID is required.']);
     exit;
@@ -19,7 +24,7 @@ if (!empty($phone)) {
 }
 
 if (!$res || pg_num_rows($res) == 0) {
-    echo json_encode(['success' => false, 'status' => 'error', 'message' => 'Account not found']);
+    echo json_encode(['success' => false, 'status' => 'error', 'message' => 'Account not found', 'available_balance' => '0.00', 'balance' => '0.00', 'money_in' => '0.00', 'money_out' => '0.00', 'cashback' => '0.00', 'referrals' => '0.00']);
     exit;
 }
 
