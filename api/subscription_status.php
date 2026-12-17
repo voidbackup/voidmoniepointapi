@@ -10,30 +10,25 @@ if (empty($phone)) {
 
 $phone = preg_replace('/\D/', '', $phone);
 
-// Render Postgres/MySQL env vars
 $host = getenv('DB_HOST');
 $port = getenv('DB_PORT') ?: '5432';
 $db   = getenv('DB_NAME');
 $user = getenv('DB_USER');
 $pass = getenv('DB_PASS');
 
-$conn = new mysqli($host, $user, $pass, $db, (int)$port);
-if ($conn->connect_error) {
+$conn = pg_connect("host=$host port=$port dbname=$db user=$user password=$pass");
+if (!$conn) {
     echo json_encode(['active' => false, 'receiptOnly' => true]);
     exit;
 }
 
-$stmt = $conn->prepare("SELECT trial_start, activated FROM users WHERE phone_number = ? LIMIT 1");
-$stmt->bind_param('s', $phone);
-$stmt->execute();
-$res = $stmt->get_result();
-$u = $res->fetch_assoc();
-
-if (!$u) {
+$result = pg_query_params($conn, "SELECT trial_start, activated FROM users WHERE phone_number = $1 LIMIT 1", [$phone]);
+if (!$result || pg_num_rows($result) == 0) {
     echo json_encode(['active' => false, 'receiptOnly' => true]);
     exit;
 }
 
+$u = pg_fetch_assoc($result);
 $trialActive = (time() - strtotime($u['trial_start'])) < (3 * 86400);
 $isActive = $u['activated'] == 1 || $trialActive;
 
