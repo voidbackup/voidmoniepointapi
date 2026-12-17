@@ -6,6 +6,8 @@ $account = preg_replace('/\D/', '', $_POST['account_number'] ?? '');
 $phone   = preg_replace('/\D/', '', $_POST['phone_number'] ?? '');
 $pass    = $_POST['passcode'] ?? ($_POST['pin'] ?? '');
 
+if (strlen($phone) === 11 && $phone[0] === '0') $phone = substr($phone, 1);
+
 if (empty($pass) || (empty($account) && empty($phone))) {
     echo json_encode(['status' => 'error', 'success' => false, 'message' => 'Missing credentials']);
     exit;
@@ -26,7 +28,8 @@ if (!$res || pg_num_rows($res) == 0) {
 }
 
 $u = pg_fetch_assoc($res);
-$ok = password_verify($pass, $u['passcode'] ?? '') || ($u['passcode'] ?? '') === $pass;
+$stored = $u['passcode'] ?? '';
+$ok = password_verify($pass, $stored) || $stored === $pass;
 
 if (!$ok) {
     echo json_encode(['status' => 'error', 'success' => false, 'message' => 'Invalid passcode']);
@@ -37,13 +40,13 @@ echo json_encode([
     'status' => 'success',
     'success' => true,
     'data' => [
-        'account_number' => $u['account_number'],
-        'phone_number' => $u['phone_number'],
-        'full_name' => $u['full_name'],
+        'account_number' => $u['account_number'] ?? '',
+        'phone_number' => $u['phone_number'] ?? '',
+        'full_name' => $u['full_name'] ?? '',
         'username' => $u['username'] ?? '',
-        'available_balance' => number_format((float)$u['available_balance'], 2, '.', ''),
-        'money_in' => number_format((float)$u['money_in'], 2, '.', ''),
-        'money_out' => number_format((float)$u['money_out'], 2, '.', ''),
+        'available_balance' => number_format((float)($u['available_balance'] ?? 0), 2, '.', ''),
+        'money_in' => number_format((float)($u['money_in'] ?? 0), 2, '.', ''),
+        'money_out' => number_format((float)($u['money_out'] ?? 0), 2, '.', ''),
         'email' => $u['email'] ?? '',
         'profile_image' => $u['profile_image'] ?? ''
     ]
