@@ -1,0 +1,49 @@
+<?php
+header('Content-Type: application/json');
+header('Access-Control-Allow-Origin: *');
+
+$email    = trim($_POST['email'] ?? '');
+$username = trim($_POST['username'] ?? '');
+$phone    = preg_replace('/\D/', '', $_POST['phone_number'] ?? '');
+$passcode = $_POST['passcode'] ?? '';
+$pin      = $_POST['pin'] ?? '';
+$account  = preg_replace('/\D/', '', $_POST['account_number'] ?? '');
+
+if (empty($phone) || empty($passcode)) {
+    echo json_encode(['status' => 'error', 'success' => false, 'message' => 'Phone and passcode required']);
+    exit;
+}
+
+$conn = pg_connect(getenv('DATABASE_URL'));
+if (!$conn) { echo json_encode(['status' => 'error', 'success' => false, 'message' => 'DB fail']); exit; }
+
+$res = pg_query_params($conn, "SELECT id FROM users WHERE phone_number = $1", [$phone]);
+if ($res && pg_num_rows($res) > 0) {
+    echo json_encode(['status' => 'error', 'success' => false, 'message' => 'Account already exists']);
+    exit;
+}
+
+$pass_hash = password_hash($passcode, PASSWORD_BCRYPT);
+$pin_hash  = password_hash($pin ?: $passcode, PASSWORD_BCRYPT);
+
+$res = pg_query_params($conn,
+    "INSERT INTO users (phone_number, account_number, full_name, username, email, passcode, pin, trial_start, activated, free_transfers_used, available_balance)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, NOW(), 0, 0, 0) RETURNING id",
+    [$phone, $account ?: $phone, $username, $username, $email, $pass_hash, $pin_hash]);
+
+if (!$res || pg_num_rows($res) == 0) {
+    echo json_encode(['status' => 'error', 'success' => false, 'message' => 'Signup failed']);
+    exit;
+}
+
+echo json_encode([
+    'status' => 'success',
+    'success' => true,
+    'message' => 'Account created',
+    'data' => [
+        'phone_number' => $phone,
+        'account_number' => $account ?: $phone,
+        'full_name' => $username,
+        'email' => $email
+    ]
+]);
