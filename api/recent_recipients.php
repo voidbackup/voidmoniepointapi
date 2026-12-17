@@ -3,6 +3,8 @@ header('Content-Type: application/json');
 header('Access-Control-Allow-Origin: *');
 
 $phone = preg_replace('/\D/', '', $_GET['phone_number'] ?? '');
+if (strlen($phone) === 11 && $phone[0] === '0') $phone = substr($phone, 1);
+
 if (empty($phone)) {
     echo json_encode(['success' => false, 'status' => 'error', 'message' => 'Phone number is required', 'transactions' => []]);
     exit;
