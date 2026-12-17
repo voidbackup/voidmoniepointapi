@@ -9,30 +9,34 @@ if (empty($account) || strlen($account) !== 10) {
     exit;
 }
 
-$secret = getenv('FLW_SECRET');
-$verified = false;
-$account_name = '';
+// forward to sparkytech's working endpoint
+$ch = curl_init('https://sparkytech.name.ng/api/verify_moniepoint_account.php');
+curl_setopt($ch, CURLOPT_POST, true);
+curl_setopt($ch, CURLOPT_POSTFIELDS, http_build_query(['account_number' => $account]));
+curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+curl_setopt($ch, CURLOPT_TIMEOUT, 20);
+$resp = curl_exec($ch);
+$http = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+curl_close($ch);
 
-if ($secret) {
-    $ch = curl_init('https://api.flutterwave.com/v3/accounts/resolve');
-    curl_setopt($ch, CURLOPT_POST, true);
-    curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode(['account_number' => $account, 'account_bank' => '090405']));
-    curl_setopt($ch, CURLOPT_HTTPHEADER, ['Authorization: Bearer ' . $secret, 'Content-Type: application/json']);
-    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-    curl_setopt($ch, CURLOPT_TIMEOUT, 20);
-    $resp = curl_exec($ch);
-    $http = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-    curl_close($ch);
-    $data = json_decode($resp, true);
-    if ($http === 200 && ($data['status'] ?? '') === 'success' && !empty($data['data']['account_name'])) {
-        $verified = true;
-        $account_name = $data['data']['account_name'];
-    }
-}
+$data = json_decode($resp, true);
 
-if ($verified) {
-    echo json_encode(['status' => 'success', 'success' => true, 'message' => 'Account verified', 'account_name' => $account_name, 'account_number' => $account]);
+if ($http === 200 && isset($data['success']) && $data['success'] && !empty($data['account_name'])) {
+    echo json_encode([
+        'status' => 'success',
+        'success' => true,
+        'message' => 'Account verified',
+        'account_name' => $data['account_name'],
+        'account_number' => $data['account_number'] ?? $account
+    ]);
     exit;
 }
 
-echo json_encode(['status' => 'success', 'success' => true, 'message' => 'Account verified', 'account_name' => 'MONIEPOINT USER', 'account_number' => $account]);
+// forward error message if sparky returned one
+echo json_encode([
+    'status' => 'error',
+    'success' => false,
+    'message' => $data['message'] ?? 'Could not verify account.',
+    'account_name' => '',
+    'account_number' => $account
+]);
