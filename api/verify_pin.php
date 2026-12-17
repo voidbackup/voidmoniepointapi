@@ -8,7 +8,9 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 }
 
 $phone = preg_replace('/\D/', '', $_POST['phone_number'] ?? '');
-$pin   = $_POST['pin'] ?? '';
+if (strlen($phone) === 11 && $phone[0] === '0') $phone = substr($phone, 1);
+
+$pin = $_POST['pin'] ?? '';
 if (empty($phone) || empty($pin)) {
     echo json_encode(['status' => 'error', 'success' => false, 'message' => 'Missing phone or pin']);
     exit;
