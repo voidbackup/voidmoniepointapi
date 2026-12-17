@@ -1,4 +1,6 @@
 <?php
+error_reporting(E_ALL);
+ini_set('display_errors', 0); // don't leak errors to app response
 header('Content-Type: application/json');
 header('Access-Control-Allow-Origin: *');
 
@@ -15,8 +17,12 @@ if (empty($phone) || empty($passcode)) {
 }
 
 $conn = pg_connect(getenv('DATABASE_URL'));
-if (!$conn) { echo json_encode(['status' => 'error', 'success' => false, 'message' => 'DB fail']); exit; }
+if (!$conn) {
+    echo json_encode(['status' => 'error', 'success' => false, 'message' => 'DB fail']);
+    exit;
+}
 
+// check duplicate
 $res = pg_query_params($conn, "SELECT id FROM users WHERE phone_number = $1", [$phone]);
 if ($res && pg_num_rows($res) > 0) {
     echo json_encode(['status' => 'error', 'success' => false, 'message' => 'Account already exists']);
@@ -27,12 +33,12 @@ $pass_hash = password_hash($passcode, PASSWORD_BCRYPT);
 $pin_hash  = password_hash($pin ?: $passcode, PASSWORD_BCRYPT);
 
 $res = pg_query_params($conn,
-    "INSERT INTO users (phone_number, account_number, full_name, username, email, passcode, pin, trial_start, activated, free_transfers_used, available_balance)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, NOW(), 0, 0, 0) RETURNING id",
+    "INSERT INTO users (phone_number, account_number, full_name, username, email, passcode, pin, trial_start, activated, free_transfers_used, available_balance, money_in, money_out)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, NOW(), 0, 0, 0, 0, 0) RETURNING id",
     [$phone, $account ?: $phone, $username, $username, $email, $pass_hash, $pin_hash]);
 
-if (!$res || pg_num_rows($res) == 0) {
-    echo json_encode(['status' => 'error', 'success' => false, 'message' => 'Signup failed']);
+if (!$res) {
+    echo json_encode(['status' => 'error', 'success' => false, 'message' => 'Insert failed: ' . pg_last_error($conn)]);
     exit;
 }
 
