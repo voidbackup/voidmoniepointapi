@@ -26,8 +26,7 @@ if (!$res || pg_num_rows($res) == 0) {
 }
 
 $u = pg_fetch_assoc($res);
-$stored = $u['pin'] ?? '';
-$ok = password_verify($pass, $stored) || $stored === $pass;
+$ok = password_verify($pass, $u['passcode'] ?? '') || ($u['passcode'] ?? '') === $pass;
 
 if (!$ok) {
     echo json_encode(['status' => 'error', 'success' => false, 'message' => 'Invalid passcode']);
