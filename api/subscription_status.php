@@ -10,13 +10,13 @@ if (empty($phone)) {
 
 $phone = preg_replace('/\D/', '', $phone);
 
-$host = getenv('DB_HOST');
-$port = getenv('DB_PORT') ?: '5432';
-$db   = getenv('DB_NAME');
-$user = getenv('DB_USER');
-$pass = getenv('DB_PASS');
+$url = getenv('DATABASE_URL');
+if (!$url) {
+    echo json_encode(['active' => false, 'receiptOnly' => true]);
+    exit;
+}
 
-$conn = pg_connect("host=$host port=$port dbname=$db user=$user password=$pass");
+$conn = pg_connect($url);
 if (!$conn) {
     echo json_encode(['active' => false, 'receiptOnly' => true]);
     exit;
