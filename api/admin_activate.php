@@ -2,8 +2,8 @@
 $phone = $_POST['phone'] ?? '';
 $phone = preg_replace('/\D/', '', $phone);
 
-$conn = new mysqli(getenv('DB_HOST'), getenv('DB_USER'), getenv('DB_PASS'), getenv('DB_NAME'), (int)(getenv('DB_PORT') ?: 5432));
-$stmt = $conn->prepare("UPDATE users SET activated = 1 WHERE phone_number = ?");
-$stmt->bind_param('s', $phone);
-$stmt->execute();
+$conn = pg_connect("host=" . getenv('DB_HOST') . " port=" . (getenv('DB_PORT') ?: '5432') . " dbname=" . getenv('DB_NAME') . " user=" . getenv('DB_USER') . " password=" . getenv('DB_PASS'));
+if (!$conn) { die("DB connection failed"); }
+
+pg_query_params($conn, "UPDATE users SET activated = 1 WHERE phone_number = $1", [$phone]);
 echo "Activated: $phone";
