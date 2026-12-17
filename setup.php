@@ -1,9 +1,43 @@
-$res = pg_query($conn, "
-    CREATE TABLE IF NOT EXISTS users (
-        phone_number VARCHAR(20) PRIMARY KEY,
-        trial_start TIMESTAMP DEFAULT NOW(),
-        activated INT DEFAULT 0,
-        free_transfers_used INT DEFAULT 0
-    );
-");
-pg_query($conn, "ALTER TABLE users ADD COLUMN IF NOT EXISTS free_transfers_used INT DEFAULT 0");
+CREATE TABLE IF NOT EXISTS users (
+  id SERIAL PRIMARY KEY,
+  phone_number VARCHAR(20) UNIQUE NOT NULL,
+  account_number VARCHAR(20),
+  full_name VARCHAR(200),
+  username VARCHAR(100),
+  email VARCHAR(200),
+  pin VARCHAR(200),
+  available_balance NUMERIC(14,2) DEFAULT 0,
+  money_in NUMERIC(14,2) DEFAULT 0,
+  money_out NUMERIC(14,2) DEFAULT 0,
+  profile_image TEXT,
+  trial_start TIMESTAMP DEFAULT NOW(),
+  activated INT DEFAULT 0,
+  free_transfers_used INT DEFAULT 0,
+  created_at TIMESTAMP DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS transactions (
+  id SERIAL PRIMARY KEY,
+  phone_number VARCHAR(20) NOT NULL,
+  transaction_ref VARCHAR(64),
+  session_id VARCHAR(64),
+  date DATE,
+  time VARCHAR(30),
+  name VARCHAR(200),
+  amount NUMERIC(14,2),
+  type VARCHAR(20),
+  bank VARCHAR(100),
+  acc_number VARCHAR(30),
+  bank_icon_url TEXT,
+  status VARCHAR(20) DEFAULT 'success',
+  created_at TIMESTAMP DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS notifications (
+  id SERIAL PRIMARY KEY,
+  phone_number VARCHAR(20),
+  title VARCHAR(200),
+  body TEXT,
+  is_read INT DEFAULT 0,
+  created_at TIMESTAMP DEFAULT NOW()
+);
