@@ -1,0 +1,32 @@
+services:
+  - type: web
+    name: moniepoint-api
+    runtime: docker
+    plan: free
+    envVars:
+      - key: DB_HOST
+        fromDatabase:
+          name: moniepoint-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: moniepoint-db
+          property: port
+      - key: DB_NAME
+        fromDatabase:
+          name: moniepoint-db
+          property: database
+      - key: DB_USER
+        fromDatabase:
+          name: moniepoint-db
+          property: user
+      - key: DB_PASS
+        fromDatabase:
+          name: moniepoint-db
+          property: password
+
+databases:
+  - name: moniepoint-db
+    plan: free
+    databaseName: moniepoint
+    user: moniepoint
