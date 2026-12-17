@@ -2,229 +2,393 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>VOID IS KING — Admin</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Panel | User Manager</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#050a17;color:#e6e6e6;min-height:100vh;padding:20px}
-.hidden{display:none!important}
-.container{max-width:1100px;margin:0 auto}
-.login-card{max-width:380px;margin:80px auto;background:#0c1424;padding:32px;border-radius:16px;border:1px solid #1a2a47;box-shadow:0 20px 60px rgba(0,0,0,.6)}
-.logo{font-size:22px;font-weight:800;color:#f5c518;letter-spacing:1px;margin-bottom:24px;text-align:center}
-label{display:block;font-size:12px;color:#7a90b5;margin-bottom:6px;text-transform:uppercase;letter-spacing:1px}
-input{width:100%;padding:14px;border-radius:10px;border:1px solid #1e2f4d;background:#050a17;color:#fff;font-size:15px;margin-bottom:16px;outline:none;transition:.2s}
-input:focus{border-color:#f5c518}
-button{width:100%;padding:14px;border:none;border-radius:10px;background:#f5c518;color:#000;font-size:15px;font-weight:700;cursor:pointer;transition:.2s}
-button:hover{background:#ffd633}
-.err{color:#ff6b6b;font-size:13px;text-align:center;margin-bottom:12px}
-.header{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}
-.header h1{font-size:22px;color:#f5c518;letter-spacing:1px}
-.logout{padding:10px 18px;background:#1a2a47;color:#e6e6e6;border:none;border-radius:8px;cursor:pointer;font-size:14px}
-.search-bar{display:flex;gap:10px;margin-bottom:20px}
-.search-bar input{flex:1;margin:0}
-.search-bar button{width:auto;padding:14px 28px}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:24px}
-.stat{background:#0c1424;padding:20px;border-radius:12px;border:1px solid #1a2a47}
-.stat .num{font-size:28px;font-weight:800;color:#f5c518}
-.stat .lbl{font-size:12px;color:#7a90b5;text-transform:uppercase;letter-spacing:1px;margin-top:4px}
-.table-wrap{background:#0c1424;border-radius:12px;border:1px solid #1a2a47;overflow-x:auto}
-table{width:100%;border-collapse:collapse;min-width:600px}
-th,td{padding:14px 18px;text-align:left;border-bottom:1px solid #16223b;font-size:14px}
-th{color:#7a90b5;font-size:11px;text-transform:uppercase;letter-spacing:1px;font-weight:600}
-tr:last-child td{border-bottom:none}
-tr:hover{background:#0f1a30}
-.phone{font-weight:600;font-family:monospace;font-size:15px}
-.badge{padding:4px 12px;border-radius:20px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
-.badge.active{background:#0d3b23;color:#4ade80}
-.badge.trial{background:#3b2e0d;color:#f5c518}
-.badge.expired{background:#3b1d1d;color:#f87171}
-.actions{display:flex;gap:6px}
-.btn-sm{padding:7px 14px;border:none;border-radius:6px;cursor:pointer;font-size:12px;font-weight:700;transition:.2s}
-.btn-activate{background:#22c55e;color:#fff}
-.btn-activate:hover{background:#16a34a}
-.btn-revoke{background:#ef4444;color:#fff}
-.btn-revoke:hover{background:#dc2626}
-.btn-revoke:disabled{background:#2a3345;color:#5a6a85;cursor:not-allowed}
-.empty{text-align:center;padding:40px;color:#5a6a85}
-@media(max-width:600px){
-  body{padding:12px}
-  .search-bar{flex-direction:column}
-  .search-bar button{width:100%}
-  .header h1{font-size:18px}
-  th,td{padding:10px 12px;font-size:13px}
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{--blue:#2563eb;--blue-dark:#1946a5;--bg:#f4f7fc;--text:#17243a;--muted:#8491a5;--green:#16a36a;--red:#e34d59;}
+body{font-family:Inter,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+
+#loginScreen{position:fixed;inset:0;z-index:100;display:flex;justify-content:center;align-items:center;padding:20px;background:linear-gradient(145deg,#102c64,#2563eb);}
+.login-card{width:100%;max-width:390px;background:white;padding:36px 28px;border-radius:25px;box-shadow:0 25px 70px #071b4545;}
+.login-logo{width:65px;height:65px;border-radius:20px;display:grid;place-items:center;background:#e9f0ff;color:var(--blue);font-size:27px;margin:0 auto 20px;}
+.login-card h2{text-align:center;font-size:25px;margin-bottom:8px;}
+.login-card p{text-align:center;color:var(--muted);font-size:13px;margin-bottom:28px;}
+.login-card label{display:block;font-size:12px;font-weight:700;margin-bottom:9px;}
+.login-card input{width:100%;padding:15px;border:1px solid #e1e7f0;border-radius:12px;outline:none;font-size:14px;margin-bottom:18px;}
+.login-card input:focus{border-color:var(--blue);}
+.primary-btn{width:100%;padding:15px;border:none;border-radius:12px;background:var(--blue);color:white;font-size:14px;font-weight:700;cursor:pointer;}
+.primary-btn:active{transform:scale(.98);}
+.login-error{display:none;color:#d93645;background:#fff0f0;padding:12px;border-radius:10px;font-size:12px;margin-bottom:15px;}
+
+#app{display:none;min-height:100vh;}
+.sidebar{width:250px;position:fixed;top:0;bottom:0;left:0;background:linear-gradient(180deg,#173d85,#245ee7);color:white;padding:25px 17px;display:flex;flex-direction:column;z-index:30;transition:transform .25s;}
+.brand{display:flex;align-items:center;gap:12px;padding:5px 7px 32px;font-size:16px;font-weight:800;letter-spacing:.3px;}
+.brand-icon{width:43px;height:43px;background:#ffffff20;border-radius:14px;display:grid;place-items:center;font-size:20px;}
+.section-label{font-size:10px;color:#ffffff80;font-weight:700;letter-spacing:1.5px;padding:0 12px 15px;}
+.nav{display:flex;align-items:center;gap:15px;padding:14px;margin-bottom:7px;border-radius:12px;color:#ffffffbd;font-size:13px;font-weight:600;cursor:pointer;transition:.2s;}
+.nav i{width:20px;text-align:center;font-size:16px;}
+.nav:hover,.nav.active{color:white;background:#ffffff25;}
+.sidebar-bottom{margin-top:auto;border-top:1px solid #ffffff25;padding-top:15px;}
+
+.main{margin-left:250px;padding:25px;min-width:0;}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:28px;}
+.top-left{display:flex;align-items:center;gap:14px;}
+.menu-toggle{display:none;width:42px;height:42px;border:0;border-radius:12px;background:white;color:var(--blue);font-size:18px;cursor:pointer;}
+.heading h1{font-size:23px;font-weight:800;}
+.heading p{font-size:12px;color:var(--muted);margin-top:6px;}
+.admin-profile{display:flex;align-items:center;gap:10px;background:white;border:1px solid #edf0f5;padding:9px 14px;border-radius:14px;font-size:12px;font-weight:700;}
+.profile-icon{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#e9f0ff;color:var(--blue);}
+
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-bottom:25px;}
+.stat-card{background:white;border:1px solid #edf0f5;border-radius:18px;padding:21px;display:flex;align-items:center;gap:16px;box-shadow:0 5px 18px #142b4b08;min-width:0;}
+.stat-icon{width:48px;height:48px;border-radius:15px;display:grid;place-items:center;font-size:20px;flex-shrink:0;}
+.stat-icon.blue{background:#eaf0ff;color:#2563eb;}
+.stat-icon.green{background:#e6f8ef;color:#16a36a;}
+.stat-icon.orange{background:#fff4e4;color:#e99a24;}
+.stat-card h3{font-size:11px;color:var(--muted);margin-bottom:8px;font-weight:600;}
+.stat-number{font-size:27px;font-weight:800;}
+
+.panel{background:white;border-radius:20px;border:1px solid #edf0f5;padding:22px;box-shadow:0 5px 20px #142b4b08;}
+.panel-header{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:20px;}
+.panel-header h2{font-size:17px;}
+.user-count{background:#edf3ff;color:var(--blue);padding:8px 13px;border-radius:30px;font-size:11px;font-weight:700;}
+.toolbar{display:flex;gap:12px;margin-bottom:20px;}
+.search-box{position:relative;flex:1;min-width:0;}
+.search-box i{position:absolute;left:15px;top:50%;transform:translateY(-50%);color:#9ba8ba;}
+.search-box input{width:100%;padding:14px 14px 14px 42px;border:1px solid #e5eaf2;border-radius:12px;outline:none;font-size:13px;}
+.search-box input:focus{border-color:var(--blue);}
+.filter-select{padding:12px;border:1px solid #e5eaf2;border-radius:12px;background:white;font-size:12px;outline:none;color:#42516a;}
+
+.table-wrap{width:100%;overflow:hidden;}
+table{width:100%;border-collapse:collapse;table-layout:fixed;}
+thead{background:#f8faff;}
+th{padding:15px 10px;text-align:left;font-size:10px;color:#8793a6;letter-spacing:.5px;text-transform:uppercase;}
+td{padding:17px 10px;border-bottom:1px solid #f0f2f6;font-size:12px;font-weight:600;overflow-wrap:anywhere;}
+tbody tr:last-child td{border-bottom:none;}
+.phone-cell{color:#253b5d;font-weight:700;}
+
+.status{display:inline-flex;align-items:center;gap:6px;padding:7px 10px;border-radius:30px;font-size:10px;font-weight:700;white-space:nowrap;}
+.status.active{background:#e6f8ef;color:#13965d;}
+.status.free{background:#fff2df;color:#c7831c;}
+.dot{width:7px;height:7px;border-radius:50%;background:currentColor;}
+
+.action{border:none;border-radius:9px;padding:10px 12px;font-size:10px;font-weight:700;cursor:pointer;white-space:nowrap;}
+.activate{background:#e7f8ef;color:#11965c;}
+.deactivate{background:#fff0f0;color:#d84955;}
+.action:active{transform:scale(.96);}
+
+.empty{text-align:center;padding:40px 10px;color:var(--muted);font-size:13px;}
+.empty i{display:block;font-size:30px;margin-bottom:12px;color:#c5d0df;}
+
+.footer{text-align:center;padding:25px 10px;color:#a0aabd;font-size:11px;}
+#overlay{display:none;position:fixed;inset:0;z-index:20;background:#081b3b80;}
+
+@media(max-width:850px){
+ .sidebar{width:255px;transform:translateX(-100%);}
+ .sidebar.open{transform:translateX(0);}
+ #overlay.show{display:block;}
+ .main{margin-left:0;padding:17px 13px;}
+ .menu-toggle{display:grid;place-items:center;}
+ .stats{gap:9px;}
+ .stat-card{padding:13px 9px;gap:8px;flex-direction:column;align-items:flex-start;}
+ .stat-icon{width:38px;height:38px;font-size:16px;border-radius:12px;}
+ .stat-card h3{font-size:10px;}
+ .stat-number{font-size:22px;}
+ .panel{padding:14px 10px;}
+ .toolbar{flex-direction:column;}
+ .filter-select{width:100%;}
+ .table-wrap{overflow:visible;}
+ table,tbody{display:block;width:100%;}
+ thead{display:none;}
+ tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px;padding:15px 10px;border:1px solid #edf0f5;border-radius:14px;margin-bottom:11px;background:white;}
+ tbody td{border:0;padding:0;font-size:11px;}
+ tbody td:nth-child(1){grid-column:1;grid-row:1;font-size:13px;}
+ tbody td:nth-child(2){grid-column:1;grid-row:2;color:#8b98aa;font-size:10px;}
+ tbody td:nth-child(3){grid-column:1;grid-row:3;justify-self:start;}
+ tbody td:nth-child(4){grid-column:2;grid-row:1 / span 3;align-self:center;justify-self:end;}
+ .action{padding:12px 13px;font-size:10px;}
+ .panel-header h2{font-size:15px;}
+ .heading h1{font-size:18px;}
+ .heading p{font-size:10px;}
+ .admin-profile{padding:7px;}
+ .admin-profile span{display:none;}
+}
+@media(max-width:360px){
+ .stat-card{padding:10px 7px;}
+ .stat-number{font-size:19px;}
+ .stat-card h3{font-size:9px;}
+ .main{padding:12px 9px;}
 }
 </style>
 </head>
+
 <body>
 
-<div id="loginView" class="container">
-  <div class="login-card">
-    <div class="logo">VOID IS KING</div>
-    <div id="loginErr" class="err hidden"></div>
-    <form id="loginForm">
-      <label>Username</label>
-      <input id="username" type="text" autocomplete="username" required>
-      <label>Password</label>
-      <input id="password" type="password" autocomplete="current-password" required>
-      <button type="submit">Sign In</button>
-    </form>
-  </div>
+<!-- LOGIN -->
+<div id="loginScreen">
+ <div class="login-card">
+  <div class="login-logo"><i class="fa-solid fa-shield-halved"></i></div>
+  <h2>Welcome Back</h2>
+  <p>Sign in to access your administration panel</p>
+  <form id="loginForm">
+   <label>USERNAME</label>
+   <input id="username" type="text" placeholder="Enter username" autocomplete="username" required>
+   <label>PASSWORD</label>
+   <input id="password" type="password" placeholder="Enter password" autocomplete="current-password" required>
+   <div class="login-error" id="loginError">Invalid username or password.</div>
+   <button class="primary-btn" type="submit">Sign In <i class="fa-solid fa-arrow-right"></i></button>
+  </form>
+ </div>
 </div>
 
-<div id="dashView" class="container hidden">
-  <div class="header">
-    <h1>VOID IS KING — Admin</h1>
-    <button class="logout" id="logoutBtn">Logout</button>
-  </div>
+<!-- APP -->
+<div id="app">
 
-  <div class="stats">
-    <div class="stat"><div class="num" id="statTotal">—</div><div class="lbl">Total Users</div></div>
-    <div class="stat"><div class="num" id="statActive">—</div><div class="lbl">Activated</div></div>
-    <div class="stat"><div class="num" id="statTrial">—</div><div class="lbl">On Trial</div></div>
-  </div>
+<aside class="sidebar" id="sidebar">
+ <div class="brand"><div class="brand-icon"><i class="fa-solid fa-shield-halved"></i></div><span>ADMIN PANEL</span></div>
+ <div class="section-label">MAIN MENU</div>
+ <div class="nav active" onclick="showPage('overview',this)"><i class="fa-solid fa-house"></i><span>Overview</span></div>
+ <div class="nav" onclick="showPage('users',this)"><i class="fa-solid fa-users"></i><span>All Users</span></div>
+ <div class="nav" onclick="filterStatus('active',this)"><i class="fa-solid fa-circle-check"></i><span>Activated Users</span></div>
+ <div class="nav" onclick="filterStatus('free',this)"><i class="fa-solid fa-clock"></i><span>Free Users</span></div>
+ <div class="sidebar-bottom">
+  <div class="nav" onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i><span>Logout</span></div>
+ </div>
+</aside>
 
-  <div class="search-bar">
-    <input id="searchInput" type="text" placeholder="Search by phone number...">
-    <button id="searchBtn">Search</button>
-  </div>
+<div id="overlay" onclick="toggleMenu()"></div>
 
+<main class="main">
+
+ <header class="topbar">
+  <div class="top-left">
+   <button class="menu-toggle" onclick="toggleMenu()"><i class="fa-solid fa-bars"></i></button>
+   <div class="heading"><h1 id="pageTitle">Overview</h1><p>Manage and monitor your users</p></div>
+  </div>
+  <div class="admin-profile"><div class="profile-icon"><i class="fa-solid fa-user-shield"></i></div><span>Administrator</span></div>
+ </header>
+
+ <section class="stats">
+  <div class="stat-card"><div class="stat-icon blue"><i class="fa-solid fa-users"></i></div><div><h3>Total Users</h3><div class="stat-number" id="totalUsers">0</div></div></div>
+  <div class="stat-card"><div class="stat-icon green"><i class="fa-solid fa-circle-check"></i></div><div><h3>Activated Users</h3><div class="stat-number" id="activeUsers">0</div></div></div>
+  <div class="stat-card"><div class="stat-icon orange"><i class="fa-solid fa-clock"></i></div><div><h3>Free Users</h3><div class="stat-number" id="freeUsers">0</div></div></div>
+ </section>
+
+ <section class="panel">
+  <div class="panel-header">
+   <h2 id="tableTitle"><i class="fa-solid fa-users" style="color:#2563eb"></i> User Management</h2>
+   <span class="user-count" id="userCount">0 USERS</span>
+  </div>
+  <div class="toolbar">
+   <div class="search-box"><i class="fa-solid fa-magnifying-glass"></i><input id="search" type="search" placeholder="Search phone number..." oninput="render()"></div>
+   <select class="filter-select" id="filterSelect" onchange="render()">
+    <option value="all">All Users</option>
+    <option value="active">Activated</option>
+    <option value="free">Free Users</option>
+   </select>
+  </div>
   <div class="table-wrap">
-    <table>
-      <thead>
-        <tr>
-          <th>Phone Number</th>
-          <th>Registered</th>
-          <th>Status</th>
-          <th>Actions</th>
-        </tr>
-      </thead>
-      <tbody id="userTable">
-        <tr><td colspan="4" class="empty">Loading...</td></tr>
-      </tbody>
-    </table>
+   <table>
+    <thead><tr><th style="width:29%">Phone Number</th><th style="width:24%">Registered</th><th style="width:19%">Status</th><th style="width:28%">Action</th></tr></thead>
+    <tbody id="userList"></tbody>
+   </table>
   </div>
+ </section>
+
+ <div class="footer"><i class="fa-solid fa-shield-halved"></i> Admin Panel · User Management</div>
+
+</main>
 </div>
 
 <script>
-const API = '';
-let users = [];
 
+/* --- API helpers --- */
 async function api(path, opts = {}) {
-  const res = await fetch(API + path, {
+  const res = await fetch(path, {
     credentials: 'same-origin',
     headers: { 'Content-Type': 'application/json' },
     ...opts
   });
+  if (!res.ok) throw new Error('HTTP ' + res.status);
   return res.json();
 }
 
-async function checkSession() {
-  const r = await api('/admin_auth.php?action=check');
-  if (r.loggedIn) { showDash(); } else { showLogin(); }
-}
+/* --- State --- */
+let users = [];
+let loggedIn = false;
 
-function showLogin() {
-  document.getElementById('loginView').classList.remove('hidden');
-  document.getElementById('dashView').classList.add('hidden');
-}
-function showDash() {
-  document.getElementById('loginView').classList.add('hidden');
-  document.getElementById('dashView').classList.remove('hidden');
-  loadUsers();
-}
-
-document.getElementById('loginForm').addEventListener('submit', async (e) => {
+/* --- Login --- */
+document.getElementById("loginForm").addEventListener("submit", async function (e) {
   e.preventDefault();
-  const errEl = document.getElementById('loginErr');
-  errEl.classList.add('hidden');
-  const username = document.getElementById('username').value.trim();
-  const password = document.getElementById('password').value;
-  const r = await api('/admin_auth.php?action=login', {
-    method: 'POST',
-    body: JSON.stringify({ username, password })
-  });
-  if (r.success) {
-    showDash();
-  } else {
-    errEl.textContent = r.error || 'Login failed';
-    errEl.classList.remove('hidden');
+  const username = document.getElementById("username").value.trim();
+  const password = document.getElementById("password").value;
+  const errEl = document.getElementById("loginError");
+  errEl.style.display = "none";
+  try {
+    const r = await api("/admin_auth.php?action=login", {
+      method: "POST",
+      body: JSON.stringify({ username, password })
+    });
+    if (r.success) {
+      loggedIn = true;
+      document.getElementById("loginScreen").style.display = "none";
+      document.getElementById("app").style.display = "block";
+      await loadUsers();
+    } else {
+      errEl.textContent = r.error || "Invalid username or password.";
+      errEl.style.display = "block";
+    }
+  } catch (err) {
+    errEl.textContent = "Server error";
+    errEl.style.display = "block";
   }
 });
 
-document.getElementById('logoutBtn').addEventListener('click', async () => {
-  await api('/admin_auth.php?action=logout', { method: 'POST' });
-  showLogin();
-});
+/* --- Logout --- */
+async function logout() {
+  try { await api("/admin_auth.php?action=logout", { method: "POST" }); } catch (_) {}
+  loggedIn = false;
+  document.getElementById("app").style.display = "none";
+  document.getElementById("loginScreen").style.display = "flex";
+  document.getElementById("password").value = "";
+  document.getElementById("loginError").style.display = "none";
+  closeMenu();
+}
 
-document.getElementById('searchBtn').addEventListener('click', loadUsers);
-document.getElementById('searchInput').addEventListener('keydown', (e) => {
-  if (e.key === 'Enter') loadUsers();
-});
+/* --- Session check on load --- */
+async function checkSession() {
+  try {
+    const r = await api("/admin_auth.php?action=check");
+    if (r.loggedIn) {
+      loggedIn = true;
+      document.getElementById("loginScreen").style.display = "none";
+      document.getElementById("app").style.display = "block";
+      await loadUsers();
+    }
+  } catch (_) {}
+}
 
+/* --- Load users --- */
 async function loadUsers() {
-  const q = document.getElementById('searchInput').value.trim();
-  const url = '/admin_users.php' + (q ? '?q=' + encodeURIComponent(q) : '');
-  const r = await api(url);
-  if (r.error === 'unauthorized') { showLogin(); return; }
-  users = r.users || [];
-  renderUsers();
-  updateStats();
+  try {
+    const r = await api("/admin_users.php");
+    if (r.error === "unauthorized") { logout(); return; }
+    users = (r.users || []).map(u => ({
+      id: u.phone_number,
+      phone: u.phone_number,
+      date: (u.trial_start || "").slice(0, 10),
+      active: u.activated == 1
+    }));
+    render();
+  } catch (err) {
+    console.error(err);
+  }
 }
 
-function updateStats() {
+/* --- Toggle activate/deactivate --- */
+async function toggleUser(phone) {
+  const user = users.find(u => u.phone === phone);
+  if (!user) return;
+  const activate = !user.active;
+  try {
+    const r = await api("/admin_users.php", {
+      method: "POST",
+      body: JSON.stringify({ phone, activate })
+    });
+    if (r.success) {
+      await loadUsers();
+    } else {
+      alert(r.error || "Failed to update");
+    }
+  } catch (err) {
+    alert("Server error");
+  }
+}
+
+/* --- Menu --- */
+function toggleMenu() {
+  document.getElementById("sidebar").classList.toggle("open");
+  document.getElementById("overlay").classList.toggle("show");
+}
+function closeMenu() {
+  document.getElementById("sidebar").classList.remove("open");
+  document.getElementById("overlay").classList.remove("show");
+}
+
+/* --- Navigation --- */
+function setActive(element) {
+  document.querySelectorAll(".nav").forEach(n => n.classList.remove("active"));
+  if (element) element.classList.add("active");
+}
+function showPage(page, element) {
+  closeMenu(); setActive(element);
+  document.getElementById("filterSelect").value = "all";
+  document.getElementById("search").value = "";
+  document.getElementById("pageTitle").textContent = page === "overview" ? "Overview" : "All Users";
+  document.getElementById("tableTitle").innerHTML = '<i class="fa-solid fa-users" style="color:#2563eb"></i> ' + (page === "overview" ? "User Management" : "All Users");
+  render();
+}
+function filterStatus(status, element) {
+  closeMenu(); setActive(element);
+  document.getElementById("filterSelect").value = status;
+  document.getElementById("search").value = "";
+  document.getElementById("pageTitle").textContent = status === "active" ? "Activated Users" : "Free Users";
+  document.getElementById("tableTitle").textContent = status === "active" ? "Activated Users" : "Free Users";
+  render();
+}
+
+/* --- Render --- */
+function render() {
   const total = users.length;
-  const active = users.filter(u => u.activated == 1).length;
-  const trial = users.filter(u => u.activated != 1).length;
-  document.getElementById('statTotal').textContent = total;
-  document.getElementById('statActive').textContent = active;
-  document.getElementById('statTrial').textContent = trial;
-}
+  const active = users.filter(u => u.active).length;
+  const free = total - active;
+  document.getElementById("totalUsers").textContent = total;
+  document.getElementById("activeUsers").textContent = active;
+  document.getElementById("freeUsers").textContent = free;
 
-function renderUsers() {
-  const tbody = document.getElementById('userTable');
-  if (!users.length) {
-    tbody.innerHTML = '<tr><td colspan="4" class="empty">No users found</td></tr>';
+  const search = document.getElementById("search").value.trim().toLowerCase();
+  const filter = document.getElementById("filterSelect").value;
+
+  let filtered = users.filter(u => String(u.phone).toLowerCase().includes(search));
+  if (filter === "active") filtered = filtered.filter(u => u.active);
+  if (filter === "free") filtered = filtered.filter(u => !u.active);
+
+  document.getElementById("userCount").textContent = filtered.length + " USER" + (filtered.length === 1 ? "" : "S");
+
+  const list = document.getElementById("userList");
+  if (filtered.length === 0) {
+    list.innerHTML = `<tr><td colspan="4"><div class="empty"><i class="fa-solid fa-user-slash"></i>No users found</div></td></tr>`;
     return;
   }
-  tbody.innerHTML = users.map(u => {
-    const status = u.activated == 1
-      ? '<span class="badge active">Activated</span>'
-      : '<span class="badge trial">Trial</span>';
-    return `<tr>
-      <td class="phone">${u.phone_number}</td>
-      <td>${u.trial_start}</td>
-      <td>${status}</td>
-      <td class="actions">
-        ${u.activated == 1
-          ? `<button class="btn-sm btn-revoke" data-phone="${u.phone_number}">Revoke</button>`
-          : `<button class="btn-sm btn-activate" data-phone="${u.phone_number}">Activate</button>`}
-      </td>
-    </tr>`;
-  }).join('');
 
-  tbody.querySelectorAll('.btn-activate').forEach(b => {
-    b.addEventListener('click', () => toggleUser(b.dataset.phone, true, b));
-  });
-  tbody.querySelectorAll('.btn-revoke').forEach(b => {
-    b.addEventListener('click', () => toggleUser(b.dataset.phone, false, b));
-  });
+  list.innerHTML = filtered.map(user => `
+    <tr>
+      <td class="phone-cell"><i class="fa-solid fa-phone" style="color:#2563eb;margin-right:5px"></i>${escapeHTML(user.phone)}</td>
+      <td>${escapeHTML(user.date || "N/A")}</td>
+      <td><span class="status ${user.active ? "active" : "free"}"><span class="dot"></span>${user.active ? "Activated" : "Free"}</span></td>
+      <td><button class="action ${user.active ? "deactivate" : "activate"}" onclick="toggleUser('${escapeJS(user.phone)}')"><i class="fa-solid ${user.active ? "fa-ban" : "fa-check"}"></i> ${user.active ? "Deactivate" : "Activate"}</button></td>
+    </tr>
+  `).join("");
 }
 
-async function toggleUser(phone, activate, btn) {
-  btn.disabled = true;
-  const r = await api('/admin_users.php', {
-    method: 'POST',
-    body: JSON.stringify({ phone, activate })
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, function (c) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
   });
-  if (r.success) {
-    await loadUsers();
-  } else {
-    alert(r.error || 'Failed');
-    btn.disabled = false;
-  }
+}
+function escapeJS(value) {
+  return String(value).replace(/['"\\]/g, "");
 }
 
+/* --- Boot --- */
 checkSession();
+
 </script>
 </body>
 </html>
