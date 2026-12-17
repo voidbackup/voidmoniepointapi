@@ -20,12 +20,13 @@ if ($action === 'login') {
         $_SESSION['admin'] = true;
         echo json_encode(['success' => true]);
     } else {
-        echo json_encode(['success' => false, 'error' => 'Invalid credentials']);
+        echo json_encode(['success' => false, 'error' => 'Invalid username or password']);
     }
     exit;
 }
 
 if ($action === 'logout') {
+    $_SESSION = [];
     session_destroy();
     echo json_encode(['success' => true]);
     exit;
