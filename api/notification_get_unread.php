@@ -2,7 +2,9 @@
 header('Content-Type: application/json');
 header('Access-Control-Allow-Origin: *');
 
-$phone = preg_replace('/\D/', '', $_GET['phone_number'] ?? '');
+$phone = preg_replace('/\D/', '', $_GET['phone_number'] ?? $_POST['phone_number'] ?? '');
+if (strlen($phone) === 11 && $phone[0] === '0') $phone = substr($phone, 1);
+
 $conn = pg_connect(getenv('DATABASE_URL'));
 if (!$conn) { echo json_encode(['status' => 'error', 'success' => false, 'data' => []]); exit; }
 
