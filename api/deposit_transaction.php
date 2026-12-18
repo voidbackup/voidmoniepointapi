@@ -13,9 +13,12 @@ if (empty($phone)) {
 $conn = pg_connect(getenv('DATABASE_URL'));
 if (!$conn) { echo json_encode(['success' => false, 'status' => 'error', 'message' => 'DB fail', 'transactions' => []]); exit; }
 
+$limit = (int)($_GET['limit'] ?? 200);
+if ($limit <= 0 || $limit > 200) $limit = 200;
+
 $res = pg_query_params($conn,
-    "SELECT * FROM transactions WHERE phone_number = $1 AND type = 'Deposit' ORDER BY created_at DESC LIMIT 200",
-    [$phone]);
+    "SELECT * FROM transactions WHERE phone_number = $1 AND type = 'Deposit' ORDER BY created_at DESC LIMIT $2",
+    [$phone, $limit]);
 
 $out = [];
 if ($res) {
