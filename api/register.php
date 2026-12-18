@@ -1,4 +1,6 @@
 <?php
+error_reporting(E_ALL);
+ini_set('display_errors', 1);
 header('Content-Type: application/json');
 header('Access-Control-Allow-Origin: *');
 
@@ -16,11 +18,24 @@ if (empty($phone) || empty($passcode)) {
     exit;
 }
 
-$conn = pg_connect(getenv('DATABASE_URL'));
-if (!$conn) { echo json_encode(['status' => 'error', 'success' => false, 'message' => 'DB fail']); exit; }
+$url = getenv('DATABASE_URL');
+if (!$url) {
+    echo json_encode(['status' => 'error', 'success' => false, 'message' => 'DATABASE_URL not set']);
+    exit;
+}
+
+$conn = @pg_connect($url);
+if (!$conn) {
+    echo json_encode(['status' => 'error', 'success' => false, 'message' => 'DB connection failed: ' . pg_last_error()]);
+    exit;
+}
 
 $res = pg_query_params($conn, "SELECT id FROM users WHERE phone_number = $1", [$phone]);
-if ($res && pg_num_rows($res) > 0) {
+if (!$res) {
+    echo json_encode(['status' => 'error', 'success' => false, 'message' => 'SELECT failed: ' . pg_last_error($conn)]);
+    exit;
+}
+if (pg_num_rows($res) > 0) {
     echo json_encode(['status' => 'error', 'success' => false, 'message' => 'Account already exists']);
     exit;
 }
@@ -34,7 +49,7 @@ $res = pg_query_params($conn,
     [$phone, $account ?: $phone, $username, $username, $email, $pass_hash, $pin_hash]);
 
 if (!$res) {
-    echo json_encode(['status' => 'error', 'success' => false, 'message' => 'Insert failed: ' . pg_last_error($conn)]);
+    echo json_encode(['status' => 'error', 'success' => false, 'message' => 'INSERT failed: ' . pg_last_error($conn)]);
     exit;
 }
 
