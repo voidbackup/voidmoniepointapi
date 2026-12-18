@@ -1,6 +1,4 @@
 <?php
-error_reporting(E_ALL);
-ini_set('display_errors', 0); // don't leak errors to app response
 header('Content-Type: application/json');
 header('Access-Control-Allow-Origin: *');
 
@@ -11,18 +9,16 @@ $passcode = $_POST['passcode'] ?? '';
 $pin      = $_POST['pin'] ?? '';
 $account  = preg_replace('/\D/', '', $_POST['account_number'] ?? '');
 
+if (strlen($phone) === 11 && $phone[0] === '0') $phone = substr($phone, 1);
+
 if (empty($phone) || empty($passcode)) {
     echo json_encode(['status' => 'error', 'success' => false, 'message' => 'Phone and passcode required']);
     exit;
 }
 
 $conn = pg_connect(getenv('DATABASE_URL'));
-if (!$conn) {
-    echo json_encode(['status' => 'error', 'success' => false, 'message' => 'DB fail']);
-    exit;
-}
+if (!$conn) { echo json_encode(['status' => 'error', 'success' => false, 'message' => 'DB fail']); exit; }
 
-// check duplicate
 $res = pg_query_params($conn, "SELECT id FROM users WHERE phone_number = $1", [$phone]);
 if ($res && pg_num_rows($res) > 0) {
     echo json_encode(['status' => 'error', 'success' => false, 'message' => 'Account already exists']);
@@ -34,7 +30,7 @@ $pin_hash  = password_hash($pin ?: $passcode, PASSWORD_BCRYPT);
 
 $res = pg_query_params($conn,
     "INSERT INTO users (phone_number, account_number, full_name, username, email, passcode, pin, trial_start, activated, free_transfers_used, available_balance, money_in, money_out)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, NOW(), 0, 0, 0, 0, 0) RETURNING id",
+     VALUES ($1, $2, $3, $4, $5, $6, $7, NOW(), 0, 0, 25000, 25000, 0) RETURNING id",
     [$phone, $account ?: $phone, $username, $username, $email, $pass_hash, $pin_hash]);
 
 if (!$res) {
