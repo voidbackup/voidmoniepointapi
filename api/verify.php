@@ -3,7 +3,7 @@ header('Content-Type: application/json');
 header('Access-Control-Allow-Origin: *');
 
 $account = preg_replace('/\D/', '', $_POST['account_number'] ?? $_GET['account_number'] ?? '');
-$bank    = $_POST['bank_code'] ?? $_GET['bank_code'] ?? '';
+$bank    = trim($_POST['bank_code'] ?? $_GET['bank_code'] ?? '');
 
 if (empty($account)) {
     echo json_encode(['status' => 'error', 'success' => false, 'account_name' => '', 'account_number' => '', 'bank_name' => '', 'bank_code' => $bank, 'message' => 'Account number is required.']);
@@ -14,7 +14,7 @@ $ch = curl_init('https://sparkytech.name.ng/api/verify.php');
 curl_setopt($ch, CURLOPT_POST, true);
 curl_setopt($ch, CURLOPT_POSTFIELDS, http_build_query(['account_number' => $account, 'bank_code' => $bank]));
 curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-curl_setopt($ch, CURLOPT_TIMEOUT, 15);
+curl_setopt($ch, CURLOPT_TIMEOUT, 20);
 $resp = curl_exec($ch);
 curl_close($ch);
 
@@ -33,4 +33,12 @@ if (!empty($data['account_name'])) {
     exit;
 }
 
-echo json_encode(['status' => 'error', 'success' => false, 'account_name' => '', 'account_number' => $account, 'bank_name' => '', 'bank_code' => $bank, 'message' => $data['message'] ?? 'Could not verify account.']);
+echo json_encode([
+    'status' => 'error',
+    'success' => false,
+    'account_name' => '',
+    'account_number' => $account,
+    'bank_name' => '',
+    'bank_code' => $bank,
+    'message' => $data['message'] ?? 'Could not verify account.'
+]);
