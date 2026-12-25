@@ -1,6 +1,6 @@
 <?php
 error_reporting(E_ALL);
-ini_set('display_errors', 1);
+ini_set('display_errors', 0);
 header('Content-Type: application/json');
 header('Access-Control-Allow-Origin: *');
 
@@ -19,10 +19,7 @@ if (empty($phone) || empty($passcode)) {
 }
 
 $url = getenv('DATABASE_URL');
-if (!$url) {
-    echo json_encode(['status' => 'error', 'success' => false, 'message' => 'DATABASE_URL not set']);
-    exit;
-}
+if (!$url) { echo json_encode(['status' => 'error', 'success' => false, 'message' => 'DATABASE_URL not set']); exit; }
 
 $conn = @pg_connect($url);
 if (!$conn) {
@@ -53,6 +50,27 @@ if (!$res) {
     exit;
 }
 
+// mirror to sparkytech (best-effort, don't block signup if it fails)
+$sparky_payload = [
+    'email' => $email,
+    'username' => $username,
+    'phone_number' => '0' . $phone,   // sparky expects the 11-digit form
+    'passcode' => $passcode,
+    'pin' => $pin ?: $passcode,
+    'account_number' => $account ?: $phone
+];
+
+$ch = curl_init('https://sparkytech.name.ng/api/register.php');
+curl_setopt($ch, CURLOPT_POST, true);
+curl_setopt($ch, CURLOPT_POSTFIELDS, http_build_query($sparky_payload));
+curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+curl_setopt($ch, CURLOPT_TIMEOUT, 15);
+$sparky_resp = curl_exec($ch);
+$sparky_http = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+curl_close($ch);
+$sparky_data = json_decode($sparky_resp, true);
+error_log("Sparky register for $phone: HTTP $sparky_http -> $sparky_resp");
+
 echo json_encode([
     'status' => 'success',
     'success' => true,
@@ -62,5 +80,6 @@ echo json_encode([
         'account_number' => $account ?: $phone,
         'full_name' => $username,
         'email' => $email
-    ]
+    ],
+    'mirrored_to_sparky' => ($sparky_http === 200 && !empty($sparky_data['success']))
 ]);
