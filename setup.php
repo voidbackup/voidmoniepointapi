@@ -1,5 +1,13 @@
 <?php
 header('Content-Type: application/json');
+
+$key = $_GET['key'] ?? '';
+if ($key !== 'VOID_IS_KING_2026') {
+    http_response_code(403);
+    echo json_encode(['error' => 'forbidden']);
+    exit;
+}
+
 $conn = pg_connect(getenv('DATABASE_URL'));
 if (!$conn) { die(json_encode(['error' => 'DB fail'])); }
 
