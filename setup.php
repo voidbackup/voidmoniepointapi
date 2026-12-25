@@ -1,13 +1,10 @@
-
 <?php
 header('Content-Type: application/json');
 $conn = pg_connect(getenv('DATABASE_URL'));
 if (!$conn) { die(json_encode(['error' => 'DB fail'])); }
 
 $sql = "
-DROP TABLE IF EXISTS users CASCADE;
-
-CREATE TABLE users (
+CREATE TABLE IF NOT EXISTS users (
   id SERIAL PRIMARY KEY,
   phone_number VARCHAR(20) UNIQUE NOT NULL,
   account_number VARCHAR(20),
@@ -51,6 +48,9 @@ CREATE TABLE IF NOT EXISTS notifications (
   is_read INT DEFAULT 0,
   created_at TIMESTAMP DEFAULT NOW()
 );
+
+CREATE INDEX IF NOT EXISTS idx_tx_phone ON transactions(phone_number, type);
+CREATE INDEX IF NOT EXISTS idx_notif_phone ON notifications(phone_number, is_read);
 ";
 
 $r = pg_query($conn, $sql);
