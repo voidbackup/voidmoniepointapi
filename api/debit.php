@@ -9,11 +9,11 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 
 $body = json_decode(file_get_contents('php://input'), true) ?: [];
 
-$phone       = preg_replace('/\D/', '', $body['phone_number'] ?? '');
+$phone          = preg_replace('/\D/', '', $body['phone_number'] ?? '');
 $recipient_acc  = trim($body['recipient_account'] ?? '');
 $recipient_name = trim($body['recipient_name'] ?? '');
 $bank_name      = trim($body['bank_name'] ?? '');
-$amount      = (float)($body['amount'] ?? 0);
+$amount         = (float)($body['amount'] ?? 0);
 
 if (strlen($phone) === 11 && $phone[0] === '0') $phone = substr($phone, 1);
 
@@ -32,23 +32,25 @@ if (!$res || pg_num_rows($res) == 0) {
 }
 
 $u = pg_fetch_assoc($res);
-$newBalance = (float)($u['available_balance'] ?? 0) - $amount;
+$new_balance = (float)($u['available_balance'] ?? 0) - $amount;
 
 pg_query_params($conn,
     "UPDATE users SET available_balance = available_balance - $1, money_out = money_out + $1 WHERE phone_number = $2",
     [$amount, $phone]);
 
-$ref = 'TRF|' . strtoupper(bin2hex(random_bytes(5))) . '|' . time();
+$session_id = strtoupper(bin2hex(random_bytes(8)));
+$transaction_ref = 'TRF|' . strtoupper(bin2hex(random_bytes(5))) . '|' . time();
+
 pg_query_params($conn,
-    "INSERT INTO transactions (phone_number, transaction_ref, date, time, name, amount, type, bank, acc_number, status)
-     VALUES ($1, $2, CURRENT_DATE, TO_CHAR(NOW(), 'HH24:MI'), $3, $4, 'Transfer', $5, $6, 'success')",
-    [$phone, $ref, $recipient_name ?: 'Transfer', $amount, $bank_name ?: 'Moniepoint', $recipient_acc ?: $phone]);
+    "INSERT INTO transactions (phone_number, transaction_ref, session_id, date, time, name, amount, type, bank, acc_number, status)
+     VALUES ($1, $2, $3, CURRENT_DATE, TO_CHAR(NOW(), 'HH24:MI'), $4, $5, 'Transfer', $6, $7, 'success')",
+    [$phone, $transaction_ref, $session_id, $recipient_name ?: 'Transfer', $amount, $bank_name ?: 'Moniepoint', $recipient_acc ?: $phone]);
 
 echo json_encode([
     'success' => true,
     'status' => 'success',
-    'newBalance' => $newBalance,
-    'amount' => $amount,
-    'message' => 'Debit successful',
-    'transactionReference' => $ref
+    'new_balance' => $new_balance,
+    'transaction_reference' => $transaction_ref,
+    'session_id' => $session_id,
+    'message' => 'Debit successful'
 ]);
