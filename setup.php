@@ -21,6 +21,9 @@ CREATE TABLE IF NOT EXISTS users (
   email VARCHAR(200),
   passcode VARCHAR(200),
   pin VARCHAR(200),
+  referral_code VARCHAR(10),
+  referred_by VARCHAR(20),
+  referral_count INT DEFAULT 0,
   available_balance NUMERIC(14,2) DEFAULT 0,
   money_in NUMERIC(14,2) DEFAULT 0,
   money_out NUMERIC(14,2) DEFAULT 0,
@@ -62,4 +65,20 @@ CREATE INDEX IF NOT EXISTS idx_notif_phone ON notifications(phone_number, is_rea
 ";
 
 $r = pg_query($conn, $sql);
-echo json_encode(['done' => (bool)$r, 'error' => $r ? null : pg_last_error($conn)]);
+
+$alters = [
+  "ALTER TABLE users ADD COLUMN IF NOT EXISTS referral_code VARCHAR(10)",
+  "ALTER TABLE users ADD COLUMN IF NOT EXISTS referred_by VARCHAR(20)",
+  "ALTER TABLE users ADD COLUMN IF NOT EXISTS referral_count INT DEFAULT 0",
+];
+$alter_results = [];
+foreach ($alters as $a) {
+  $ar = @pg_query($conn, $a);
+  $alter_results[] = $ar ? 'OK' : 'FAIL: ' . pg_last_error($conn);
+}
+
+echo json_encode([
+  'done' => (bool)$r,
+  'error' => $r ? null : pg_last_error($conn),
+  'alters' => $alter_results
+]);
