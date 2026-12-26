@@ -19,20 +19,11 @@ if (empty($phone) || empty($passcode)) {
 }
 
 $url = getenv('DATABASE_URL');
-if (!$url) { echo json_encode(['status' => 'error', 'success' => false, 'message' => 'DATABASE_URL not set']); exit; }
-
 $conn = @pg_connect($url);
-if (!$conn) {
-    echo json_encode(['status' => 'error', 'success' => false, 'message' => 'DB connection failed: ' . pg_last_error()]);
-    exit;
-}
+if (!$conn) { echo json_encode(['status' => 'error', 'success' => false, 'message' => 'DB connection failed']); exit; }
 
 $res = pg_query_params($conn, "SELECT id FROM users WHERE phone_number = $1", [$phone]);
-if (!$res) {
-    echo json_encode(['status' => 'error', 'success' => false, 'message' => 'SELECT failed: ' . pg_last_error($conn)]);
-    exit;
-}
-if (pg_num_rows($res) > 0) {
+if ($res && pg_num_rows($res) > 0) {
     echo json_encode(['status' => 'error', 'success' => false, 'message' => 'Account already exists']);
     exit;
 }
@@ -40,36 +31,18 @@ if (pg_num_rows($res) > 0) {
 $pass_hash = password_hash($passcode, PASSWORD_BCRYPT);
 $pin_hash  = password_hash($pin ?: $passcode, PASSWORD_BCRYPT);
 
+$account_final = $account ?: $phone;
+$referral_code = substr($account_final, -5);
+
 $res = pg_query_params($conn,
-    "INSERT INTO users (phone_number, account_number, full_name, username, email, passcode, pin, trial_start, activated, free_transfers_used, available_balance, money_in, money_out)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, NOW(), 0, 0, 25000, 25000, 0) RETURNING id",
-    [$phone, $account ?: $phone, $username, $username, $email, $pass_hash, $pin_hash]);
+    "INSERT INTO users (phone_number, account_number, full_name, username, email, passcode, pin, referral_code, trial_start, activated, free_transfers_used, available_balance, money_in, money_out)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, NOW(), 0, 0, 25000, 25000, 0) RETURNING id",
+    [$phone, $account_final, $username, $username, $email, $pass_hash, $pin_hash, $referral_code]);
 
 if (!$res) {
-    echo json_encode(['status' => 'error', 'success' => false, 'message' => 'INSERT failed: ' . pg_last_error($conn)]);
+    echo json_encode(['status' => 'error', 'success' => false, 'message' => 'Insert failed: ' . pg_last_error($conn)]);
     exit;
 }
-
-// mirror to sparkytech (best-effort, don't block signup if it fails)
-$sparky_payload = [
-    'email' => $email,
-    'username' => $username,
-    'phone_number' => '0' . $phone,   // sparky expects the 11-digit form
-    'passcode' => $passcode,
-    'pin' => $pin ?: $passcode,
-    'account_number' => $account ?: $phone
-];
-
-$ch = curl_init('https://sparkytech.name.ng/api/register.php');
-curl_setopt($ch, CURLOPT_POST, true);
-curl_setopt($ch, CURLOPT_POSTFIELDS, http_build_query($sparky_payload));
-curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-curl_setopt($ch, CURLOPT_TIMEOUT, 15);
-$sparky_resp = curl_exec($ch);
-$sparky_http = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-curl_close($ch);
-$sparky_data = json_decode($sparky_resp, true);
-error_log("Sparky register for $phone: HTTP $sparky_http -> $sparky_resp");
 
 echo json_encode([
     'status' => 'success',
@@ -77,9 +50,9 @@ echo json_encode([
     'message' => 'Account created',
     'data' => [
         'phone_number' => $phone,
-        'account_number' => $account ?: $phone,
+        'account_number' => $account_final,
         'full_name' => $username,
-        'email' => $email
-    ],
-    'mirrored_to_sparky' => ($sparky_http === 200 && !empty($sparky_data['success']))
+        'email' => $email,
+        'referral_code' => $referral_code
+    ]
 ]);
