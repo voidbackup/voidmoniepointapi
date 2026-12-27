@@ -13,28 +13,22 @@ if (empty($phone)) {
 $conn = pg_connect(getenv('DATABASE_URL'));
 if (!$conn) { echo json_encode(['active' => false, 'receiptOnly' => true]); exit; }
 
-$res = pg_query_params($conn, "SELECT trial_start, activated, free_transfers_used FROM users WHERE phone_number = $1 LIMIT 1", [$phone]);
+$res = pg_query_params($conn, "SELECT activated, trial_start, free_transfers_used FROM users WHERE phone_number = $1 LIMIT 1", [$phone]);
 
 if (!$res || pg_num_rows($res) == 0) {
-    pg_query_params($conn,
-        "INSERT INTO users (phone_number, trial_start, activated, free_transfers_used, available_balance, money_in, money_out)
-         VALUES ($1, NOW(), 0, 0, 0, 0, 0) ON CONFLICT (phone_number) DO NOTHING",
-        [$phone]);
-    echo json_encode(['active' => true, 'receiptOnly' => false, 'transfersLeft' => 3, 'trialActive' => true, 'free' => true]);
+    echo json_encode(['active' => false, 'receiptOnly' => true]);
     exit;
 }
 
 $u = pg_fetch_assoc($res);
-$trialActive = (time() - strtotime($u['trial_start'])) < (3 * 86400);
-$transfersLeft = max(0, 3 - (int)$u['free_transfers_used']);
+$activated = (int)$u['activated'] === 1;
 
-if ((int)$u['activated'] === 1) {
-    echo json_encode(['active' => true, 'receiptOnly' => false, 'transfersLeft' => -1, 'trialActive' => false, 'free' => false]);
-    exit;
-}
-
-if ($trialActive && $transfersLeft > 0) {
-    echo json_encode(['active' => true, 'receiptOnly' => false, 'transfersLeft' => $transfersLeft, 'trialActive' => true, 'free' => true]);
-} else {
-    echo json_encode(['active' => false, 'receiptOnly' => true, 'transfersLeft' => 0, 'trialActive' => false, 'free' => false]);
-}
+// All gated features require activation
+echo json_encode([
+    'active' => $activated,
+    'receiptOnly' => $activated ? false : true,
+    'activated' => $activated,
+    'transfersLeft' => $activated ? -1 : 0,
+    'trialActive' => false,
+    'free' => !$activated
+]);
