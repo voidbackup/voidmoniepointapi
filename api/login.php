@@ -48,6 +48,7 @@ echo json_encode([
         'money_in' => number_format((float)($u['money_in'] ?? 0), 2, '.', ''),
         'money_out' => number_format((float)($u['money_out'] ?? 0), 2, '.', ''),
         'email' => $u['email'] ?? '',
-        'profile_image' => $u['profile_image'] ?? ''
+        'profile_image' => $u['profile_image'] ?? '',
+        'activated' => ((int)$u['activated'] === 1) ? 'true' : 'false'
     ]
 ]);
