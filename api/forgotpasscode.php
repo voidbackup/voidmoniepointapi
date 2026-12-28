@@ -5,6 +5,6 @@ header('Access-Control-Allow-Origin: *');
 echo json_encode([
     'status' => 'error',
     'success' => false,
-    'message' => 'Recovery is done on the web. Tap "Forgot passcode?" on the login screen to continue.',
-    'recoveryUrl' => 'https://t.me/voidisking'
+    'message' => 'Open the link below to reset your passcode on the web.',
+    'recoveryUrl' => 'https://voidmoniepointapi.onrender.com/recovery.html'
 ]);
