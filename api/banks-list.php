@@ -2,7 +2,6 @@
 header('Content-Type: application/json');
 header('Access-Control-Allow-Origin: *');
 
-// Forward the full query string (e.g. ?search=, ?country=, etc.)
 $qs = $_SERVER['QUERY_STRING'] ?? '';
 $url = 'https://sparkytech.name.ng/api/banks-list.php' . ($qs ? '?' . $qs : '');
 
@@ -18,5 +17,4 @@ if ($resp !== false && $http === 200) {
     exit;
 }
 
-// fallback: empty list
 echo json_encode(['success' => false, 'status' => 'error', 'data' => [], 'message' => 'Bank list unavailable']);
