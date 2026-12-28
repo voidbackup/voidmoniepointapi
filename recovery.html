@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Account Recovery | Moniepoint</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--blue:#2563eb;--blue-dark:#1946a5;--text:#17243a;--muted:#8491a5;--green:#16a36a;--red:#e34d59}
+body{font-family:Inter,sans-serif;background:linear-gradient(145deg,#102c64,#2563eb);color:var(--text);min-height:100vh;display:flex;justify-content:center;align-items:center;padding:20px}
+.card{width:100%;max-width:430px;background:#fff;padding:36px 28px;border-radius:25px;box-shadow:0 25px 70px #071b4545}
+.logo{width:65px;height:65px;border-radius:20px;display:grid;place-items:center;background:#e9f0ff;color:var(--blue);font-size:27px;margin:0 auto 20px}
+h2{text-align:center;font-size:24px;margin-bottom:8px}
+.sub{text-align:center;color:var(--muted);font-size:13px;margin-bottom:26px}
+label{display:block;font-size:12px;font-weight:700;margin-bottom:8px}
+input,select{width:100%;padding:14px;border:1px solid #e1e7f0;border-radius:12px;outline:none;font-size:14px;margin-bottom:16px;font-family:inherit;background:#fff}
+input:focus,select:focus{border-color:var(--blue)}
+.btn{width:100%;padding:15px;border:none;border-radius:12px;background:var(--blue);color:#fff;font-size:14px;font-weight:700;cursor:pointer;transition:.15s}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.6;cursor:not-allowed}
+.err{display:none;color:#d93645;background:#fff0f0;padding:12px;border-radius:10px;font-size:12px;margin-bottom:14px}
+.ok{display:none;color:#13965d;background:#e6f8ef;padding:12px;border-radius:10px;font-size:12px;margin-bottom:14px}
+.step{display:none}
+.step.active{display:block}
+.hint{font-size:11px;color:var(--muted);margin-top:-10px;margin-bottom:14px}
+.eye{position:absolute;right:14px;top:14px;color:var(--muted);cursor:pointer;font-size:14px}
+.wrap{position:relative}
+.back{display:inline-block;color:var(--blue);font-size:12px;font-weight:600;margin-top:14px;cursor:pointer;text-align:center;width:100%}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="logo"><i class="fa-solid fa-key"></i></div>
+  <h2>Account Recovery</h2>
+  <p class="sub">Reset your passcode or transaction PIN</p>
+
+  <!-- STEP 1 -->
+  <div class="step active" id="step1">
+    <div class="err" id="err1"></div>
+    <label>Phone Number</label>
+    <input id="phone" type="tel" placeholder="e.g. 9153239545" maxlength="11">
+    <label>Email (used during signup)</label>
+    <input id="email" type="email" placeholder="you@example.com">
+    <label>What do you want to reset?</label>
+    <select id="type">
+      <option value="passcode">Login Passcode (6 digits)</option>
+      <option value="pin">Transaction PIN (4 digits)</option>
+    </select>
+    <button class="btn" id="verifyBtn">Verify &amp; Continue</button>
+  </div>
+
+  <!-- STEP 2 -->
+  <div class="step" id="step2">
+    <div class="err" id="err2"></div>
+    <div class="ok" id="ok2"></div>
+    <label id="newLabel">New Passcode</label>
+    <div class="wrap">
+      <input id="newValue" type="password" placeholder="Enter new value" inputmode="numeric">
+    </div>
+    <div class="hint" id="hint2"></div>
+    <label>Confirm</label>
+    <div class="wrap">
+      <input id="confirmValue" type="password" placeholder="Confirm value" inputmode="numeric">
+    </div>
+    <button class="btn" id="resetBtn">Reset</button>
+    <div class="back" onclick="backToStep1()">← Use different details</div>
+  </div>
+
+  <!-- STEP 3 -->
+  <div class="step" id="step3">
+    <div class="ok" style="display:block">Your account has been updated. You can now log in with your new details.</div>
+    <button class="btn" onclick="window.location.href='/'">Back to Login</button>
+  </div>
+</div>
+
+<script>
+const API = '';
+let state = { phone: '', email: '', type: '' };
+
+function showErr(id, msg) {
+  const el = document.getElementById(id);
+  el.textContent = msg; el.style.display = 'block';
+}
+function hideErr(id) { document.getElementById(id).style.display = 'none'; }
+
+document.getElementById('verifyBtn').addEventListener('click', async () => {
+  hideErr('err1');
+  const phone = document.getElementById('phone').value.trim();
+  const email = document.getElementById('email').value.trim();
+  const type  = document.getElementById('type').value;
+
+  if (!phone || !email) return showErr('err1', 'Please enter your phone number and email.');
+
+  const btn = document.getElementById('verifyBtn');
+  btn.disabled = true; btn.textContent = 'Verifying...';
+
+  try {
+    const r = await fetch(API + '/api/verify_recovery.php', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ phone_number: phone, email, type })
+    });
+    const data = await r.json();
+    if (!data.success) {
+      showErr('err1', data.message || 'Details do not match our records.');
+      btn.disabled = false; btn.textContent = 'Verify & Continue';
+      return;
+    }
+    state = { phone, email, type };
+    document.getElementById('step1').classList.remove('active');
+    document.getElementById('step2').classList.add('active');
+    document.getElementById('newLabel').textContent = type === 'pin' ? 'New Transaction PIN' : 'New Passcode';
+    document.getElementById('hint2').textContent = type === 'pin' ? '4 digits' : '6 digits';
+    document.getElementById('newValue').setAttribute('maxlength', type === 'pin' ? '4' : '6');
+    document.getElementById('confirmValue').setAttribute('maxlength', type === 'pin' ? '4' : '6');
+  } catch (err) {
+    showErr('err1', 'Network error. Try again.');
+    btn.disabled = false; btn.textContent = 'Verify & Continue';
+  }
+});
+
+document.getElementById('resetBtn').addEventListener('click', async () => {
+  hideErr('err2');
+  const val = document.getElementById('newValue').value.trim();
+  const cnf = document.getElementById('confirmValue').value.trim();
+
+  const expected = state.type === 'pin' ? 4 : 6;
+  if (val.length !== expected) return showErr('err2', `Must be exactly ${expected} digits.`);
+  if (!/^\d+$/.test(val)) return showErr('err2', 'Digits only.');
+  if (val !== cnf) return showErr('err2', 'Values do not match.');
+
+  const btn = document.getElementById('resetBtn');
+  btn.disabled = true; btn.textContent = 'Updating...';
+
+  try {
+    const r = await fetch(API + '/api/reset_passcode.php', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ phone_number: state.phone, email: state.email, type: state.type, new_value: val })
+    });
+    const data = await r.json();
+    if (!data.success) {
+      showErr('err2', data.message || 'Could not update.');
+      btn.disabled = false; btn.textContent = 'Reset';
+      return;
+    }
+    document.getElementById('step2').classList.remove('active');
+    document.getElementById('step3').classList.add('active');
+  } catch (err) {
+    showErr('err2', 'Network error. Try again.');
+    btn.disabled = false; btn.textContent = 'Reset';
+  }
+});
+
+function backToStep1() {
+  document.getElementById('step2').classList.remove('active');
+  document.getElementById('step1').classList.add('active');
+  document.getElementById('verifyBtn').disabled = false;
+  document.getElementById('verifyBtn').textContent = 'Verify & Continue';
+  document.getElementById('newValue').value = '';
+  document.getElementById('confirmValue').value = '';
+}
+</script>
+</body>
+</html>
