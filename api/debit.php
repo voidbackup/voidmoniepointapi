@@ -25,17 +25,12 @@ if (empty($phone) || $amount <= 0) {
 $conn = pg_connect(getenv('DATABASE_URL'));
 if (!$conn) { echo json_encode(['success' => false, 'status' => 'error', 'message' => 'DB fail']); exit; }
 
-$res = pg_query_params($conn, "SELECT id, available_balance, activated FROM users WHERE phone_number = $1 LIMIT 1", [$phone]);
+$res = pg_query_params($conn, "SELECT id, available_balance FROM users WHERE phone_number = $1 LIMIT 1", [$phone]);
 if (!$res || pg_num_rows($res) == 0) {
     echo json_encode(['success' => false, 'status' => 'error', 'message' => 'Account not found']);
     exit;
 }
 $u = pg_fetch_assoc($res);
-
-if ((int)$u['activated'] !== 1) {
-    echo json_encode(['success' => false, 'status' => 'error', 'message' => 'Account not activated']);
-    exit;
-}
 
 $new_balance = (float)($u['available_balance'] ?? 0) - $amount;
 
