@@ -77,8 +77,21 @@ foreach ($alters as $a) {
   $alter_results[] = $ar ? 'OK' : 'FAIL: ' . pg_last_error($conn);
 }
 
+// backfill referral codes for existing users (last 5 of account_number or phone_number)
+$backfill_count = 0;
+$res = pg_query($conn, "SELECT id, account_number, phone_number FROM users WHERE referral_code IS NULL OR referral_code = ''");
+if ($res) {
+    while ($row = pg_fetch_assoc($res)) {
+        $src = $row['account_number'] ?: $row['phone_number'];
+        $code = substr($src, -5);
+        $ur = pg_query_params($conn, "UPDATE users SET referral_code = $1 WHERE id = $2", [$code, $row['id']]);
+        if ($ur) $backfill_count++;
+    }
+}
+
 echo json_encode([
   'done' => (bool)$r,
   'error' => $r ? null : pg_last_error($conn),
-  'alters' => $alter_results
+  'alters' => $alter_results,
+  'backfilled_referral_codes' => $backfill_count
 ]);
