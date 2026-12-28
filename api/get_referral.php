@@ -27,6 +27,5 @@ echo json_encode([
     'referral_code' => $u['referral_code'] ?? substr($phone, -5),
     'referral_count' => (int)($u['referral_count'] ?? 0),
     'activated' => (int)$u['activated'] === 1,
-    'max_referrals' => 3,
-    'message' => '3 referrals = 1 month activation'
+    'max_referrals' => 3
 ]);
