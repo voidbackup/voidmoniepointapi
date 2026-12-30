@@ -40,18 +40,21 @@ function handle_get_banks() {
 }
 
 function handle_bank_verify() {
-    $account_number = preg_replace('/\D/', '', $_POST['account_number'] ?? '');
-    $account_bank = trim($_POST['account_bank'] ?? '');
+    $raw = file_get_contents('php://input');
+    $body = json_decode($raw, true);
+    if (!is_array($body)) {
+        $body = $_POST;
+    }
+    $account_number = preg_replace('/\D/', '', $body['account_number'] ?? '');
+    $account_bank = trim($body['account_bank'] ?? '');
     if (strlen($account_number) === 11 && $account_number[0] === '0') {
         $account_number = substr($account_number, 1);
     }
     if ($account_bank === '') {
         $account_bank = '100004';
     }
-    error_log("[bank_verify] entry post=" . json_encode($_POST));
-
     if (empty($account_number)) {
-        echo json_encode(['status' => 'error', 'message' => 'Account number required', 'debug' => $_POST]);
+        echo json_encode(['status' => 'error', 'message' => 'Account number required']);
         return;
     }
 
@@ -68,25 +71,22 @@ function handle_bank_verify() {
     ]);
     $resp = curl_exec($ch);
     $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-    $err = curl_error($ch);
     curl_close($ch);
 
-    error_log("[bank_verify] number=$account_number bank=$account_bank http=$code err=$err resp=" . substr((string)$resp, 0, 400));
-
     if ($resp === false || $code < 200 || $code >= 300) {
-        echo json_encode(['status' => 'error', 'message' => 'Verification failed', 'debug' => ['http' => $code, 'err' => $err, 'resp' => substr((string)$resp, 0, 200)]]);
+        echo json_encode(['status' => 'error', 'message' => 'Verification failed']);
         return;
     }
 
     $j = json_decode($resp, true);
     if (!is_array($j) || ($j['status'] ?? '') !== 'success') {
-        echo json_encode(['status' => 'error', 'message' => 'Verification failed', 'debug' => ['upstream' => $resp]]);
+        echo json_encode(['status' => 'error', 'message' => 'Verification failed']);
         return;
     }
 
     $name = $j['account_name'] ?? '';
     if ($name === '') {
-        echo json_encode(['status' => 'error', 'message' => 'Account name not returned', 'debug' => ['upstream' => $resp]]);
+        echo json_encode(['status' => 'error', 'message' => 'Account name not returned']);
         return;
     }
 
@@ -100,8 +100,12 @@ function handle_bank_verify() {
 }
 
 function handle_login() {
-    $number = preg_replace('/\D/', '', $_POST['number'] ?? '');
-    $passcode = $_POST['passcode'] ?? '';
+    $raw = file_get_contents('php://input');
+    $body = json_decode($raw, true);
+    if (!is_array($body)) { $body = $_POST; }
+
+    $number = preg_replace('/\D/', '', $body['number'] ?? '');
+    $passcode = $body['passcode'] ?? '';
     if (strlen($number) === 11 && $number[0] === '0') $number = substr($number, 1);
 
     if (empty($number) || empty($passcode)) {
@@ -143,7 +147,11 @@ function handle_login() {
 }
 
 function handle_getuser() {
-    $number = preg_replace('/\D/', '', $_POST['number'] ?? '');
+    $raw = file_get_contents('php://input');
+    $body = json_decode($raw, true);
+    if (!is_array($body)) { $body = $_POST; }
+
+    $number = preg_replace('/\D/', '', $body['number'] ?? '');
     if (strlen($number) === 11 && $number[0] === '0') $number = substr($number, 1);
 
     if (empty($number)) { echo json_encode(['status' => 'error', 'message' => 'Number required']); return; }
@@ -174,8 +182,12 @@ function handle_getuser() {
 }
 
 function handle_history() {
-    $number = preg_replace('/\D/', '', $_POST['number'] ?? '');
-    $passcode = $_POST['passcode'] ?? '';
+    $raw = file_get_contents('php://input');
+    $body = json_decode($raw, true);
+    if (!is_array($body)) { $body = $_POST; }
+
+    $number = preg_replace('/\D/', '', $body['number'] ?? '');
+    $passcode = $body['passcode'] ?? '';
     if (strlen($number) === 11 && $number[0] === '0') $number = substr($number, 1);
 
     if (empty($number)) { echo json_encode([]); return; }
@@ -208,14 +220,18 @@ function handle_history() {
 }
 
 function handle_create_user() {
-    $name = trim($_POST['name'] ?? '');
-    $passcode = $_POST['passcode'] ?? '';
-    $number = preg_replace('/\D/', '', $_POST['number'] ?? '');
-    $balance = (float)($_POST['balance'] ?? 0);
-    $nickname = trim($_POST['nickname'] ?? $name);
-    $chances = (int)($_POST['chances'] ?? 1);
-    $device_id = $_POST['device_id'] ?? '';
-    $created_at = $_POST['created_at'] ?? date('Y-m-d\TH:i:s');
+    $raw = file_get_contents('php://input');
+    $body = json_decode($raw, true);
+    if (!is_array($body)) { $body = $_POST; }
+
+    $name = trim($body['name'] ?? '');
+    $passcode = $body['passcode'] ?? '';
+    $number = preg_replace('/\D/', '', $body['number'] ?? '');
+    $balance = (float)($body['balance'] ?? 0);
+    $nickname = trim($body['nickname'] ?? $name);
+    $chances = (int)($body['chances'] ?? 1);
+    $device_id = $body['device_id'] ?? '';
+    $created_at = $body['created_at'] ?? date('Y-m-d\TH:i:s');
 
     if (strlen($number) === 11 && $number[0] === '0') $number = substr($number, 1);
 
