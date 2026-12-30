@@ -21,16 +21,12 @@ function get_conn() {
 }
 
 function handle_get_banks() {
-    $url = 'https://tenirtypwbfeeaigxblj.supabase.co/functions/v1/api?endpoint=get_banks';
+    $url = 'https://sparkytech.name.ng/api/banks-list.php';
     $ch = curl_init($url);
     curl_setopt_array($ch, [
         CURLOPT_RETURNTRANSFER => true,
         CURLOPT_TIMEOUT => 15,
         CURLOPT_CONNECTTIMEOUT => 5,
-        CURLOPT_HTTPHEADER => [
-            'apikey: sb_publishable_fTUOdHp-P8nckBtvBc7Y7Q_bfD0BdUh',
-            'Authorization: Bearer sb_publishable_fTUOdHp-P8nckBtvBc7Y7Q_bfD0BdUh',
-        ],
     ]);
     $resp = curl_exec($ch);
     $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
@@ -51,10 +47,10 @@ function handle_bank_verify() {
         return;
     }
 
-    $url = 'https://tenirtypwbfeeaigxblj.supabase.co/functions/v1/api?endpoint=bank_verify';
+    $url = 'https://sparkytech.name.ng/api/verify.php';
     $payload = http_build_query([
         'account_number' => $account_number,
-        'account_bank' => $account_bank,
+        'bank_code' => $account_bank,
     ]);
 
     $ch = curl_init($url);
@@ -63,34 +59,35 @@ function handle_bank_verify() {
         CURLOPT_RETURNTRANSFER => true,
         CURLOPT_TIMEOUT => 15,
         CURLOPT_CONNECTTIMEOUT => 5,
-        CURLOPT_HTTPHEADER => [
-            'Content-Type: application/x-www-form-urlencoded',
-            'apikey: sb_publishable_fTUOdHp-P8nckBtvBc7Y7Q_bfD0BdUh',
-            'Authorization: Bearer sb_publishable_fTUOdHp-P8nckBtvBc7Y7Q_bfD0BdUh',
-        ],
+        CURLOPT_HTTPHEADER => ['Content-Type: application/x-www-form-urlencoded'],
         CURLOPT_POSTFIELDS => $payload,
     ]);
     $resp = curl_exec($ch);
     $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-    $err = curl_error($ch);
     curl_close($ch);
 
     if ($resp === false || $code < 200 || $code >= 300) {
-        echo json_encode([
-            'status' => 'error',
-            'message' => 'Verification failed',
-            'debug' => $err ?: ('HTTP ' . $code),
-        ]);
+        echo json_encode(['status' => 'error', 'message' => 'Verification failed']);
         return;
     }
 
     $j = json_decode($resp, true);
-    if (!is_array($j)) {
-        echo json_encode(['status' => 'error', 'message' => 'Invalid upstream response']);
+    if (!is_array($j) || ($j['status'] ?? '') !== 'success') {
+        echo json_encode(['status' => 'error', 'message' => 'Verification failed']);
         return;
     }
 
-    echo json_encode($j);
+    $name = $j['account_name'] ?? '';
+    if ($name === '') {
+        echo json_encode(['status' => 'error', 'message' => 'Account name not returned']);
+        return;
+    }
+
+    echo json_encode([
+        'status' => 'success',
+        'data' => ['account_name' => $name],
+        'account_name' => $name,
+    ]);
 }
 
 function handle_login() {
