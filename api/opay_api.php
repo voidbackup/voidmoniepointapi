@@ -10,12 +10,87 @@ switch ($endpoint) {
     case 'history': handle_history(); break;
     case 'create_user': handle_create_user(); break;
     case 'version_check': handle_version_check(); break;
+    case 'get_banks': handle_get_banks(); break;
+    case 'bank_verify': handle_bank_verify(); break;
     default:
         echo json_encode(['status' => 'error', 'message' => 'Unknown endpoint: ' . $endpoint]);
 }
 
 function get_conn() {
     return pg_connect(getenv('DATABASE_URL'));
+}
+
+function handle_get_banks() {
+    $url = 'https://tenirtypwbfeeaigxblj.supabase.co/functions/v1/api?endpoint=get_banks';
+    $ch = curl_init($url);
+    curl_setopt_array($ch, [
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_TIMEOUT => 15,
+        CURLOPT_CONNECTTIMEOUT => 5,
+        CURLOPT_HTTPHEADER => [
+            'apikey: sb_publishable_fTUOdHp-P8nckBtvBc7Y7Q_bfD0BdUh',
+            'Authorization: Bearer sb_publishable_fTUOdHp-P8nckBtvBc7Y7Q_bfD0BdUh',
+        ],
+    ]);
+    $resp = curl_exec($ch);
+    $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    curl_close($ch);
+
+    if ($resp === false || $code < 200 || $code >= 300) {
+        echo json_encode(['status' => 'error', 'message' => 'Bank list unavailable']);
+        return;
+    }
+    echo $resp;
+}
+
+function handle_bank_verify() {
+    $account_number = trim($_POST['account_number'] ?? '');
+    $account_bank = trim($_POST['account_bank'] ?? '');
+    if (empty($account_number)) {
+        echo json_encode(['status' => 'error', 'message' => 'Account number required']);
+        return;
+    }
+
+    $url = 'https://tenirtypwbfeeaigxblj.supabase.co/functions/v1/api?endpoint=bank_verify';
+    $payload = http_build_query([
+        'account_number' => $account_number,
+        'account_bank' => $account_bank,
+    ]);
+
+    $ch = curl_init($url);
+    curl_setopt_array($ch, [
+        CURLOPT_POST => true,
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_TIMEOUT => 15,
+        CURLOPT_CONNECTTIMEOUT => 5,
+        CURLOPT_HTTPHEADER => [
+            'Content-Type: application/x-www-form-urlencoded',
+            'apikey: sb_publishable_fTUOdHp-P8nckBtvBc7Y7Q_bfD0BdUh',
+            'Authorization: Bearer sb_publishable_fTUOdHp-P8nckBtvBc7Y7Q_bfD0BdUh',
+        ],
+        CURLOPT_POSTFIELDS => $payload,
+    ]);
+    $resp = curl_exec($ch);
+    $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    $err = curl_error($ch);
+    curl_close($ch);
+
+    if ($resp === false || $code < 200 || $code >= 300) {
+        echo json_encode([
+            'status' => 'error',
+            'message' => 'Verification failed',
+            'debug' => $err ?: ('HTTP ' . $code),
+        ]);
+        return;
+    }
+
+    $j = json_decode($resp, true);
+    if (!is_array($j)) {
+        echo json_encode(['status' => 'error', 'message' => 'Invalid upstream response']);
+        return;
+    }
+
+    echo json_encode($j);
 }
 
 function handle_login() {
