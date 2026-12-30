@@ -12,12 +12,39 @@ switch ($endpoint) {
     case 'version_check': handle_version_check(); break;
     case 'get_banks': handle_get_banks(); break;
     case 'bank_verify': handle_bank_verify(); break;
+    case 'get_contacts': handle_get_contacts(); break;
     default:
         echo json_encode(['status' => 'error', 'message' => 'Unknown endpoint: ' . $endpoint]);
 }
 
 function get_conn() {
     return pg_connect(getenv('DATABASE_URL'));
+}
+
+function handle_get_contacts() {
+    $contacts = [
+        [
+            'label' => 'Admin on Telegram',
+            'type' => 'telegram',
+            'value' => 'kingvoidofficial'
+        ],
+        [
+            'label' => 'Admin on WhatsApp',
+            'type' => 'whatsapp',
+            'value' => '2349153239545'
+        ],
+        [
+            'label' => 'Support on Telegram',
+            'type' => 'telegram',
+            'value' => 'voidisking'
+        ],
+        [
+            'label' => 'Support on Telegram',
+            'type' => 'telegram',
+            'value' => 'itskingvoid'
+        ]
+    ];
+    echo json_encode($contacts);
 }
 
 function handle_get_banks() {
