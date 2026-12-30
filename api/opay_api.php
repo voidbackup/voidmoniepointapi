@@ -40,27 +40,29 @@ function handle_get_banks() {
 }
 
 function handle_bank_verify() {
-    $account_number = trim($_POST['account_number'] ?? '');
+    $account_number = preg_replace('/\D/', '', $_POST['account_number'] ?? '');
     $account_bank = trim($_POST['account_bank'] ?? '');
+    if (strlen($account_number) === 11 && $account_number[0] === '0') {
+        $account_number = substr($account_number, 1);
+    }
+    if ($account_bank === '') {
+        $account_bank = '100004';
+    }
     if (empty($account_number)) {
         echo json_encode(['status' => 'error', 'message' => 'Account number required']);
         return;
     }
 
-    $url = 'https://sparkytech.name.ng/api/verify.php';
-    $payload = http_build_query([
+    $url = 'https://sparkytech.name.ng/api/verify.php?' . http_build_query([
         'account_number' => $account_number,
         'bank_code' => $account_bank,
     ]);
 
     $ch = curl_init($url);
     curl_setopt_array($ch, [
-        CURLOPT_POST => true,
         CURLOPT_RETURNTRANSFER => true,
         CURLOPT_TIMEOUT => 15,
         CURLOPT_CONNECTTIMEOUT => 5,
-        CURLOPT_HTTPHEADER => ['Content-Type: application/x-www-form-urlencoded'],
-        CURLOPT_POSTFIELDS => $payload,
     ]);
     $resp = curl_exec($ch);
     $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
@@ -87,6 +89,8 @@ function handle_bank_verify() {
         'status' => 'success',
         'data' => ['account_name' => $name],
         'account_name' => $name,
+        'account_number' => $account_number,
+        'bank_code' => $account_bank,
     ]);
 }
 
