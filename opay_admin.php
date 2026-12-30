@@ -14,6 +14,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $body = json_decode(file_get_contents('php://input'), true) ?: [];
     $phone = preg_replace('/\D/', '', $body['phone'] ?? '');
     if (strlen($phone) === 11 && $phone[0] === '0') $phone = substr($phone, 1);
+
+    if (!empty($body['delete'])) {
+        pg_query_params($conn, "DELETE FROM opay_transactions WHERE phone_number = $1", [$phone]);
+        pg_query_params($conn, "DELETE FROM opay_users WHERE phone_number = $1", [$phone]);
+        echo json_encode(['success' => true]);
+        exit;
+    }
+
     $activate = !empty($body['activate']) ? 1 : 0;
     pg_query_params($conn, "UPDATE opay_users SET activated = $1 WHERE phone_number = $2", [$activate, $phone]);
     echo json_encode(['success' => true]);
