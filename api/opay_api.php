@@ -48,8 +48,10 @@ function handle_bank_verify() {
     if ($account_bank === '') {
         $account_bank = '100004';
     }
+    error_log("[bank_verify] entry post=" . json_encode($_POST));
+
     if (empty($account_number)) {
-        echo json_encode(['status' => 'error', 'message' => 'Account number required']);
+        echo json_encode(['status' => 'error', 'message' => 'Account number required', 'debug' => $_POST]);
         return;
     }
 
@@ -66,22 +68,25 @@ function handle_bank_verify() {
     ]);
     $resp = curl_exec($ch);
     $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    $err = curl_error($ch);
     curl_close($ch);
 
+    error_log("[bank_verify] number=$account_number bank=$account_bank http=$code err=$err resp=" . substr((string)$resp, 0, 400));
+
     if ($resp === false || $code < 200 || $code >= 300) {
-        echo json_encode(['status' => 'error', 'message' => 'Verification failed']);
+        echo json_encode(['status' => 'error', 'message' => 'Verification failed', 'debug' => ['http' => $code, 'err' => $err, 'resp' => substr((string)$resp, 0, 200)]]);
         return;
     }
 
     $j = json_decode($resp, true);
     if (!is_array($j) || ($j['status'] ?? '') !== 'success') {
-        echo json_encode(['status' => 'error', 'message' => 'Verification failed']);
+        echo json_encode(['status' => 'error', 'message' => 'Verification failed', 'debug' => ['upstream' => $resp]]);
         return;
     }
 
     $name = $j['account_name'] ?? '';
     if ($name === '') {
-        echo json_encode(['status' => 'error', 'message' => 'Account name not returned']);
+        echo json_encode(['status' => 'error', 'message' => 'Account name not returned', 'debug' => ['upstream' => $resp]]);
         return;
     }
 
