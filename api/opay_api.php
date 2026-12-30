@@ -253,20 +253,29 @@ function handle_create_user() {
 
     $res = pg_query_params($conn,
         "INSERT INTO opay_users (phone_number, nickname, full_name, passcode, balance, chances, device_id, activated, created_at)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, 0, $8) RETURNING id",
-        [$number, $nickname, $name, $hash, $balance, $chances, $device_id, $created_at]);
+         VALUES ($1, $2, $3, $4, $5, $6, $7, 0, NOW()) RETURNING id",
+        [$number, $nickname, $name, $hash, $balance, $chances, $device_id]);
 
     if (!$res) {
         echo json_encode(['status' => 'error', 'message' => 'Insert failed: ' . pg_last_error($conn)]);
         return;
     }
 
+    $balance_str = number_format($balance, 2, '.', '');
+
     echo json_encode([
         'status' => 'success',
         'message' => 'Account created',
+        'nickname' => $nickname,
+        'balance' => $balance_str,
         'number' => $number,
+        'email' => '',
+        'activation' => 'FALSE',
+        'gender' => '',
         'name' => $name,
-        'nickname' => $nickname
+        'chances' => (string)$chances,
+        'device_id' => $device_id,
+        'created_at' => $created_at,
     ]);
 }
 
