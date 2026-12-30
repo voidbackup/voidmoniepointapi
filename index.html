@@ -4,16 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Admin Panel | User Manager</title>
-
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-
 <style>
 *{margin:0;padding:0;box-sizing:border-box;}
 :root{--blue:#2563eb;--blue-dark:#1946a5;--bg:#f4f7fc;--text:#17243a;--muted:#8491a5;--green:#16a36a;--red:#e34d59;}
 body{font-family:Inter,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
-
 #loginScreen{position:fixed;inset:0;z-index:100;display:flex;justify-content:center;align-items:center;padding:20px;background:linear-gradient(145deg,#102c64,#2563eb);}
 .login-card{width:100%;max-width:390px;background:white;padding:36px 28px;border-radius:25px;box-shadow:0 25px 70px #071b4545;}
 .login-logo{width:65px;height:65px;border-radius:20px;display:grid;place-items:center;background:#e9f0ff;color:var(--blue);font-size:27px;margin:0 auto 20px;}
@@ -25,7 +22,6 @@ body{font-family:Inter,sans-serif;background:var(--bg);color:var(--text);min-hei
 .primary-btn{width:100%;padding:15px;border:none;border-radius:12px;background:var(--blue);color:white;font-size:14px;font-weight:700;cursor:pointer;}
 .primary-btn:active{transform:scale(.98);}
 .login-error{display:none;color:#d93645;background:#fff0f0;padding:12px;border-radius:10px;font-size:12px;margin-bottom:15px;}
-
 #app{display:none;min-height:100vh;}
 .sidebar{width:250px;position:fixed;top:0;bottom:0;left:0;background:linear-gradient(180deg,#173d85,#245ee7);color:white;padding:25px 17px;display:flex;flex-direction:column;z-index:30;transition:transform .25s;}
 .brand{display:flex;align-items:center;gap:12px;padding:5px 7px 32px;font-size:16px;font-weight:800;letter-spacing:.3px;}
@@ -35,7 +31,6 @@ body{font-family:Inter,sans-serif;background:var(--bg);color:var(--text);min-hei
 .nav i{width:20px;text-align:center;font-size:16px;}
 .nav:hover,.nav.active{color:white;background:#ffffff25;}
 .sidebar-bottom{margin-top:auto;border-top:1px solid #ffffff25;padding-top:15px;}
-
 .main{margin-left:250px;padding:25px;min-width:0;}
 .topbar{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:28px;}
 .top-left{display:flex;align-items:center;gap:14px;}
@@ -44,7 +39,6 @@ body{font-family:Inter,sans-serif;background:var(--bg);color:var(--text);min-hei
 .heading p{font-size:12px;color:var(--muted);margin-top:6px;}
 .admin-profile{display:flex;align-items:center;gap:10px;background:white;border:1px solid #edf0f5;padding:9px 14px;border-radius:14px;font-size:12px;font-weight:700;}
 .profile-icon{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#e9f0ff;color:var(--blue);}
-
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-bottom:25px;}
 .stat-card{background:white;border:1px solid #edf0f5;border-radius:18px;padding:21px;display:flex;align-items:center;gap:16px;box-shadow:0 5px 18px #142b4b08;min-width:0;}
 .stat-icon{width:48px;height:48px;border-radius:15px;display:grid;place-items:center;font-size:20px;flex-shrink:0;}
@@ -53,7 +47,6 @@ body{font-family:Inter,sans-serif;background:var(--bg);color:var(--text);min-hei
 .stat-icon.orange{background:#fff4e4;color:#e99a24;}
 .stat-card h3{font-size:11px;color:var(--muted);margin-bottom:8px;font-weight:600;}
 .stat-number{font-size:27px;font-weight:800;}
-
 .panel{background:white;border-radius:20px;border:1px solid #edf0f5;padding:22px;box-shadow:0 5px 20px #142b4b08;}
 .panel-header{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:20px;}
 .panel-header h2{font-size:17px;}
@@ -64,7 +57,6 @@ body{font-family:Inter,sans-serif;background:var(--bg);color:var(--text);min-hei
 .search-box input{width:100%;padding:14px 14px 14px 42px;border:1px solid #e5eaf2;border-radius:12px;outline:none;font-size:13px;}
 .search-box input:focus{border-color:var(--blue);}
 .filter-select{padding:12px;border:1px solid #e5eaf2;border-radius:12px;background:white;font-size:12px;outline:none;color:#42516a;}
-
 .table-wrap{width:100%;overflow:hidden;}
 table{width:100%;border-collapse:collapse;table-layout:fixed;}
 thead{background:#f8faff;}
@@ -72,23 +64,20 @@ th{padding:15px 10px;text-align:left;font-size:10px;color:#8793a6;letter-spacing
 td{padding:17px 10px;border-bottom:1px solid #f0f2f6;font-size:12px;font-weight:600;overflow-wrap:anywhere;}
 tbody tr:last-child td{border-bottom:none;}
 .phone-cell{color:#253b5d;font-weight:700;}
-
 .status{display:inline-flex;align-items:center;gap:6px;padding:7px 10px;border-radius:30px;font-size:10px;font-weight:700;white-space:nowrap;}
 .status.active{background:#e6f8ef;color:#13965d;}
 .status.free{background:#fff2df;color:#c7831c;}
 .dot{width:7px;height:7px;border-radius:50%;background:currentColor;}
-
+.actions-cell{display:flex;gap:6px;flex-wrap:wrap;}
 .action{border:none;border-radius:9px;padding:10px 12px;font-size:10px;font-weight:700;cursor:pointer;white-space:nowrap;}
 .activate{background:#e7f8ef;color:#11965c;}
 .deactivate{background:#fff0f0;color:#d84955;}
+.delete{background:#fee2e2;color:#b91c1c;}
 .action:active{transform:scale(.96);}
-
 .empty{text-align:center;padding:40px 10px;color:var(--muted);font-size:13px;}
 .empty i{display:block;font-size:30px;margin-bottom:12px;color:#c5d0df;}
-
 .footer{text-align:center;padding:25px 10px;color:#a0aabd;font-size:11px;}
 #overlay{display:none;position:fixed;inset:0;z-index:20;background:#081b3b80;}
-
 @media(max-width:850px){
  .sidebar{width:255px;transform:translateX(-100%);}
  .sidebar.open{transform:translateX(0);}
@@ -112,7 +101,8 @@ tbody tr:last-child td{border-bottom:none;}
  tbody td:nth-child(2){grid-column:1;grid-row:2;color:#8b98aa;font-size:10px;}
  tbody td:nth-child(3){grid-column:1;grid-row:3;justify-self:start;}
  tbody td:nth-child(4){grid-column:2;grid-row:1 / span 3;align-self:center;justify-self:end;}
- .action{padding:12px 13px;font-size:10px;}
+ .actions-cell{flex-direction:column;align-items:flex-end;}
+ .action{padding:9px 11px;font-size:10px;}
  .panel-header h2{font-size:15px;}
  .heading h1{font-size:18px;}
  .heading p{font-size:10px;}
@@ -127,10 +117,7 @@ tbody tr:last-child td{border-bottom:none;}
 }
 </style>
 </head>
-
 <body>
-
-<!-- LOGIN -->
 <div id="loginScreen">
  <div class="login-card">
   <div class="login-logo"><i class="fa-solid fa-shield-halved"></i></div>
@@ -146,10 +133,7 @@ tbody tr:last-child td{border-bottom:none;}
   </form>
  </div>
 </div>
-
-<!-- APP -->
 <div id="app">
-
 <aside class="sidebar" id="sidebar">
  <div class="brand"><div class="brand-icon"><i class="fa-solid fa-shield-halved"></i></div><span>ADMIN PANEL</span></div>
  <div class="section-label">MAIN MENU</div>
@@ -161,11 +145,8 @@ tbody tr:last-child td{border-bottom:none;}
   <div class="nav" onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i><span>Logout</span></div>
  </div>
 </aside>
-
 <div id="overlay" onclick="toggleMenu()"></div>
-
 <main class="main">
-
  <header class="topbar">
   <div class="top-left">
    <button class="menu-toggle" onclick="toggleMenu()"><i class="fa-solid fa-bars"></i></button>
@@ -173,13 +154,11 @@ tbody tr:last-child td{border-bottom:none;}
   </div>
   <div class="admin-profile"><div class="profile-icon"><i class="fa-solid fa-user-shield"></i></div><span>Administrator</span></div>
  </header>
-
  <section class="stats">
   <div class="stat-card"><div class="stat-icon blue"><i class="fa-solid fa-users"></i></div><div><h3>Total Users</h3><div class="stat-number" id="totalUsers">0</div></div></div>
   <div class="stat-card"><div class="stat-icon green"><i class="fa-solid fa-circle-check"></i></div><div><h3>Activated Users</h3><div class="stat-number" id="activeUsers">0</div></div></div>
   <div class="stat-card"><div class="stat-icon orange"><i class="fa-solid fa-clock"></i></div><div><h3>Free Users</h3><div class="stat-number" id="freeUsers">0</div></div></div>
  </section>
-
  <section class="panel">
   <div class="panel-header">
    <h2 id="tableTitle"><i class="fa-solid fa-users" style="color:#2563eb"></i> User Management</h2>
@@ -200,15 +179,10 @@ tbody tr:last-child td{border-bottom:none;}
    </table>
   </div>
  </section>
-
  <div class="footer"><i class="fa-solid fa-shield-halved"></i> Admin Panel · User Management</div>
-
 </main>
 </div>
-
 <script>
-
-/* --- API helpers --- */
 async function api(path, opts = {}) {
   const res = await fetch(path, {
     credentials: 'same-origin',
@@ -218,12 +192,8 @@ async function api(path, opts = {}) {
   if (!res.ok) throw new Error('HTTP ' + res.status);
   return res.json();
 }
-
-/* --- State --- */
 let users = [];
 let loggedIn = false;
-
-/* --- Login --- */
 document.getElementById("loginForm").addEventListener("submit", async function (e) {
   e.preventDefault();
   const username = document.getElementById("username").value.trim();
@@ -249,8 +219,6 @@ document.getElementById("loginForm").addEventListener("submit", async function (
     errEl.style.display = "block";
   }
 });
-
-/* --- Logout --- */
 async function logout() {
   try { await api("/admin_auth.php?action=logout", { method: "POST" }); } catch (_) {}
   loggedIn = false;
@@ -260,8 +228,6 @@ async function logout() {
   document.getElementById("loginError").style.display = "none";
   closeMenu();
 }
-
-/* --- Session check on load --- */
 async function checkSession() {
   try {
     const r = await api("/admin_auth.php?action=check");
@@ -273,8 +239,6 @@ async function checkSession() {
     }
   } catch (_) {}
 }
-
-/* --- Load users --- */
 async function loadUsers() {
   try {
     const r = await api("/admin_users.php");
@@ -290,8 +254,6 @@ async function loadUsers() {
     console.error(err);
   }
 }
-
-/* --- Toggle activate/deactivate --- */
 async function toggleUser(phone) {
   const user = users.find(u => u.phone === phone);
   if (!user) return;
@@ -310,8 +272,22 @@ async function toggleUser(phone) {
     alert("Server error");
   }
 }
-
-/* --- Menu --- */
+async function deleteUser(phone) {
+  if (!confirm("Delete user " + phone + "? This cannot be undone.")) return;
+  try {
+    const r = await api("/admin_users.php", {
+      method: "POST",
+      body: JSON.stringify({ phone, delete: true })
+    });
+    if (r.success) {
+      await loadUsers();
+    } else {
+      alert(r.error || "Failed to delete");
+    }
+  } catch (err) {
+    alert("Server error");
+  }
+}
 function toggleMenu() {
   document.getElementById("sidebar").classList.toggle("open");
   document.getElementById("overlay").classList.toggle("show");
@@ -320,8 +296,6 @@ function closeMenu() {
   document.getElementById("sidebar").classList.remove("open");
   document.getElementById("overlay").classList.remove("show");
 }
-
-/* --- Navigation --- */
 function setActive(element) {
   document.querySelectorAll(".nav").forEach(n => n.classList.remove("active"));
   if (element) element.classList.add("active");
@@ -342,8 +316,6 @@ function filterStatus(status, element) {
   document.getElementById("tableTitle").textContent = status === "active" ? "Activated Users" : "Free Users";
   render();
 }
-
-/* --- Render --- */
 function render() {
   const total = users.length;
   const active = users.filter(u => u.active).length;
@@ -351,32 +323,29 @@ function render() {
   document.getElementById("totalUsers").textContent = total;
   document.getElementById("activeUsers").textContent = active;
   document.getElementById("freeUsers").textContent = free;
-
   const search = document.getElementById("search").value.trim().toLowerCase();
   const filter = document.getElementById("filterSelect").value;
-
   let filtered = users.filter(u => String(u.phone).toLowerCase().includes(search));
   if (filter === "active") filtered = filtered.filter(u => u.active);
   if (filter === "free") filtered = filtered.filter(u => !u.active);
-
   document.getElementById("userCount").textContent = filtered.length + " USER" + (filtered.length === 1 ? "" : "S");
-
   const list = document.getElementById("userList");
   if (filtered.length === 0) {
     list.innerHTML = `<tr><td colspan="4"><div class="empty"><i class="fa-solid fa-user-slash"></i>No users found</div></td></tr>`;
     return;
   }
-
   list.innerHTML = filtered.map(user => `
     <tr>
       <td class="phone-cell"><i class="fa-solid fa-phone" style="color:#2563eb;margin-right:5px"></i>${escapeHTML(user.phone)}</td>
       <td>${escapeHTML(user.date || "N/A")}</td>
       <td><span class="status ${user.active ? "active" : "free"}"><span class="dot"></span>${user.active ? "Activated" : "Free"}</span></td>
-      <td><button class="action ${user.active ? "deactivate" : "activate"}" onclick="toggleUser('${escapeJS(user.phone)}')"><i class="fa-solid ${user.active ? "fa-ban" : "fa-check"}"></i> ${user.active ? "Deactivate" : "Activate"}</button></td>
+      <td><div class="actions-cell">
+        <button class="action ${user.active ? "deactivate" : "activate"}" onclick="toggleUser('${escapeJS(user.phone)}')"><i class="fa-solid ${user.active ? "fa-ban" : "fa-check"}"></i> ${user.active ? "Deactivate" : "Activate"}</button>
+        <button class="action delete" onclick="deleteUser('${escapeJS(user.phone)}')"><i class="fa-solid fa-trash"></i> Delete</button>
+      </div></td>
     </tr>
   `).join("");
 }
-
 function escapeHTML(value) {
   return String(value).replace(/[&<>"']/g, function (c) {
     return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
@@ -385,10 +354,7 @@ function escapeHTML(value) {
 function escapeJS(value) {
   return String(value).replace(/['"\\]/g, "");
 }
-
-/* --- Boot --- */
 checkSession();
-
 </script>
 </body>
 </html>
