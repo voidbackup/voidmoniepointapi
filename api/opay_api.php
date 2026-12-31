@@ -13,6 +13,8 @@ switch ($endpoint) {
     case 'get_banks': handle_get_banks(); break;
     case 'bank_verify': handle_bank_verify(); break;
     case 'get_contacts': handle_get_contacts(); break;
+    case 'reduce_balance': handle_reduce_balance(); break;
+    case 'add_balance': handle_add_balance(); break;
     default:
         echo json_encode(['status' => 'error', 'message' => 'Unknown endpoint: ' . $endpoint]);
 }
@@ -21,28 +23,25 @@ function get_conn() {
     return pg_connect(getenv('DATABASE_URL'));
 }
 
+function get_body() {
+    $raw = file_get_contents('php://input');
+    $body = json_decode($raw, true);
+    if (!is_array($body)) { $body = $_POST; }
+    return $body;
+}
+
+function norm_phone($n) {
+    $n = preg_replace('/\D/', '', $n ?? '');
+    if (strlen($n) === 11 && $n[0] === '0') $n = substr($n, 1);
+    return $n;
+}
+
 function handle_get_contacts() {
     $contacts = [
-        [
-            'label' => 'King Void on Telegram',
-            'type' => 'telegram',
-            'value' => 'kingvoidofficial'
-        ],
-        [
-            'label' => 'Admin on WhatsApp',
-            'type' => 'whatsapp',
-            'value' => '2349153239545'
-        ],
-        [
-            'label' => 'King Void on Telegram',
-            'type' => 'telegram',
-            'value' => 'voidisking'
-        ],
-        [
-            'label' => 'Support on Telegram',
-            'type' => 'telegram',
-            'value' => 'itskingvoid'
-        ]
+        ['label' => 'King Void on Telegram', 'type' => 'telegram', 'value' => 'kingvoidofficial'],
+        ['label' => 'Admin on WhatsApp', 'type' => 'whatsapp', 'value' => '2349153239545'],
+        ['label' => 'King Void on Telegram', 'type' => 'telegram', 'value' => 'voidisking'],
+        ['label' => 'Support on Telegram', 'type' => 'telegram', 'value' => 'itskingvoid']
     ];
     echo json_encode(['contacts' => $contacts]);
 }
@@ -73,8 +72,9 @@ function handle_get_banks() {
                 if (!is_array($b)) continue;
                 $bname = $b['name'] ?? $b['bank_name'] ?? $b['bank'] ?? '';
                 $bcode = $b['code'] ?? $b['bank_code'] ?? $b['cbnCode'] ?? '';
+                $bimage = $b['image'] ?? $b['logo'] ?? $b['bank_icon_url'] ?? '';
                 if ($bname !== '' && $bcode !== '') {
-                    $banks[] = ['name' => $bname, 'code' => (string)$bcode];
+                    $banks[] = ['name' => $bname, 'code' => (string)$bcode, 'image' => (string)$bimage];
                 }
             }
         }
@@ -84,20 +84,11 @@ function handle_get_banks() {
 }
 
 function handle_bank_verify() {
-    $raw = file_get_contents('php://input');
-    $body = json_decode($raw, true);
-    if (!is_array($body)) {
-        $body = $_POST;
-    }
-    $account_number = preg_replace('/\D/', '', $body['account_number'] ?? '');
+    $body = get_body();
+    $account_number = norm_phone($body['account_number'] ?? '');
     $account_bank = trim($body['account_bank'] ?? '');
-    if (strlen($account_number) === 11 && $account_number[0] === '0') {
-        $account_number = substr($account_number, 1);
-    }
-    if ($account_bank === '') {
-        $account_bank = '100004';
-    }
-    if (empty($account_number)) {
+    if ($account_bank === '') $account_bank = '100004';
+    if ($account_number === '') {
         echo json_encode(['status' => 'error', 'message' => 'Account number required']);
         return;
     }
@@ -106,7 +97,6 @@ function handle_bank_verify() {
         'account_number' => $account_number,
         'bank_code' => $account_bank,
     ]);
-
     $ch = curl_init($url);
     curl_setopt_array($ch, [
         CURLOPT_RETURNTRANSFER => true,
@@ -121,13 +111,11 @@ function handle_bank_verify() {
         echo json_encode(['status' => 'error', 'message' => 'Verification failed']);
         return;
     }
-
     $j = json_decode($resp, true);
     if (!is_array($j) || ($j['status'] ?? '') !== 'success') {
         echo json_encode(['status' => 'error', 'message' => 'Verification failed']);
         return;
     }
-
     $name = $j['account_name'] ?? '';
     if ($name === '') {
         echo json_encode(['status' => 'error', 'message' => 'Account name not returned']);
@@ -144,15 +132,11 @@ function handle_bank_verify() {
 }
 
 function handle_login() {
-    $raw = file_get_contents('php://input');
-    $body = json_decode($raw, true);
-    if (!is_array($body)) { $body = $_POST; }
-
-    $number = preg_replace('/\D/', '', $body['number'] ?? '');
+    $body = get_body();
+    $number = norm_phone($body['number'] ?? '');
     $passcode = $body['passcode'] ?? '';
-    if (strlen($number) === 11 && $number[0] === '0') $number = substr($number, 1);
 
-    if (empty($number) || empty($passcode)) {
+    if ($number === '' || $passcode === '') {
         echo json_encode(['status' => 'error', 'message' => 'Number and passcode required']);
         return;
     }
@@ -166,7 +150,6 @@ function handle_login() {
         return;
     }
     $u = pg_fetch_assoc($res);
-
     $stored = $u['passcode'] ?? '';
     $ok = password_verify($passcode, $stored) || $stored === $passcode;
     if (!$ok) {
@@ -191,14 +174,9 @@ function handle_login() {
 }
 
 function handle_getuser() {
-    $raw = file_get_contents('php://input');
-    $body = json_decode($raw, true);
-    if (!is_array($body)) { $body = $_POST; }
-
-    $number = preg_replace('/\D/', '', $body['number'] ?? '');
-    if (strlen($number) === 11 && $number[0] === '0') $number = substr($number, 1);
-
-    if (empty($number)) { echo json_encode(['status' => 'error', 'message' => 'Number required']); return; }
+    $body = get_body();
+    $number = norm_phone($body['number'] ?? '');
+    if ($number === '') { echo json_encode(['status' => 'error', 'message' => 'Number required']); return; }
 
     $conn = get_conn();
     if (!$conn) { echo json_encode(['status' => 'error', 'message' => 'DB fail']); return; }
@@ -226,15 +204,10 @@ function handle_getuser() {
 }
 
 function handle_history() {
-    $raw = file_get_contents('php://input');
-    $body = json_decode($raw, true);
-    if (!is_array($body)) { $body = $_POST; }
-
-    $number = preg_replace('/\D/', '', $body['number'] ?? '');
+    $body = get_body();
+    $number = norm_phone($body['number'] ?? '');
     $passcode = $body['passcode'] ?? '';
-    if (strlen($number) === 11 && $number[0] === '0') $number = substr($number, 1);
-
-    if (empty($number)) { echo json_encode([]); return; }
+    if ($number === '') { echo json_encode([]); return; }
 
     $conn = get_conn();
     if (!$conn) { echo json_encode([]); return; }
@@ -242,7 +215,6 @@ function handle_history() {
     $res = pg_query_params($conn, "SELECT id, passcode FROM opay_users WHERE phone_number = $1 LIMIT 1", [$number]);
     if (!$res || pg_num_rows($res) == 0) { echo json_encode([]); return; }
     $u = pg_fetch_assoc($res);
-
     $stored = $u['passcode'] ?? '';
     $ok = password_verify($passcode, $stored) || $stored === $passcode;
     if (!$ok) { echo json_encode([]); return; }
@@ -264,22 +236,17 @@ function handle_history() {
 }
 
 function handle_create_user() {
-    $raw = file_get_contents('php://input');
-    $body = json_decode($raw, true);
-    if (!is_array($body)) { $body = $_POST; }
-
+    $body = get_body();
     $name = trim($body['name'] ?? '');
     $passcode = $body['passcode'] ?? '';
-    $number = preg_replace('/\D/', '', $body['number'] ?? '');
+    $number = norm_phone($body['number'] ?? '');
     $balance = (float)($body['balance'] ?? 0);
     $nickname = trim($body['nickname'] ?? $name);
     $chances = (int)($body['chances'] ?? 1);
     $device_id = $body['device_id'] ?? '';
     $created_at = $body['created_at'] ?? date('Y-m-d\TH:i:s');
 
-    if (strlen($number) === 11 && $number[0] === '0') $number = substr($number, 1);
-
-    if (empty($number) || empty($passcode) || empty($name)) {
+    if ($number === '' || $passcode === '' || $name === '') {
         echo json_encode(['status' => 'error', 'message' => 'Missing required fields']);
         return;
     }
@@ -305,13 +272,11 @@ function handle_create_user() {
         return;
     }
 
-    $balance_str = number_format($balance, 2, '.', '');
-
     echo json_encode([
         'status' => 'success',
         'message' => 'Account created',
         'nickname' => $nickname,
-        'balance' => $balance_str,
+        'balance' => number_format($balance, 2, '.', ''),
         'number' => $number,
         'email' => '',
         'activation' => 'FALSE',
@@ -320,6 +285,96 @@ function handle_create_user() {
         'chances' => (string)$chances,
         'device_id' => $device_id,
         'created_at' => $created_at,
+    ]);
+}
+
+function handle_reduce_balance() {
+    $body = get_body();
+    $number = norm_phone($body['number'] ?? '');
+    $amount = (float)($body['amount'] ?? 0);
+    $passcode = $body['passcode'] ?? '';
+
+    if ($number === '' || $amount <= 0) {
+        echo json_encode(['status' => 'error', 'message' => 'Invalid request']);
+        return;
+    }
+
+    $conn = get_conn();
+    if (!$conn) { echo json_encode(['status' => 'error', 'message' => 'DB fail']); return; }
+
+    $res = pg_query_params($conn, "SELECT * FROM opay_users WHERE phone_number = $1 LIMIT 1", [$number]);
+    if (!$res || pg_num_rows($res) == 0) {
+        echo json_encode(['status' => 'error', 'message' => 'Account not found']);
+        return;
+    }
+    $u = pg_fetch_assoc($res);
+    $stored = $u['passcode'] ?? '';
+    $ok = password_verify($passcode, $stored) || $stored === $passcode;
+    if (!$ok) {
+        echo json_encode(['status' => 'error', 'message' => 'Invalid passcode']);
+        return;
+    }
+
+    $current = (float)($u['balance'] ?? 0);
+    if ($amount > $current) {
+        echo json_encode(['status' => 'error', 'message' => 'Insufficient balance']);
+        return;
+    }
+    $new_balance = $current - $amount;
+
+    $up = pg_query_params($conn, "UPDATE opay_users SET balance = $1 WHERE phone_number = $2", [$new_balance, $number]);
+    if (!$up) {
+        echo json_encode(['status' => 'error', 'message' => 'Update failed']);
+        return;
+    }
+
+    echo json_encode([
+        'status' => 'success',
+        'new_balance' => number_format($new_balance, 2, '.', ''),
+        'message' => 'Balance reduced'
+    ]);
+}
+
+function handle_add_balance() {
+    $body = get_body();
+    $number = norm_phone($body['number'] ?? '');
+    $amount = (float)($body['amount'] ?? 0);
+    $passcode = $body['passcode'] ?? '';
+
+    if ($number === '' || $amount <= 0) {
+        echo json_encode(['status' => 'error', 'message' => 'Invalid request']);
+        return;
+    }
+
+    $conn = get_conn();
+    if (!$conn) { echo json_encode(['status' => 'error', 'message' => 'DB fail']); return; }
+
+    $res = pg_query_params($conn, "SELECT * FROM opay_users WHERE phone_number = $1 LIMIT 1", [$number]);
+    if (!$res || pg_num_rows($res) == 0) {
+        echo json_encode(['status' => 'error', 'message' => 'Account not found']);
+        return;
+    }
+    $u = pg_fetch_assoc($res);
+    $stored = $u['passcode'] ?? '';
+    $ok = password_verify($passcode, $stored) || $stored === $passcode;
+    if (!$ok) {
+        echo json_encode(['status' => 'error', 'message' => 'Invalid passcode']);
+        return;
+    }
+
+    $current = (float)($u['balance'] ?? 0);
+    $new_balance = $current + $amount;
+
+    $up = pg_query_params($conn, "UPDATE opay_users SET balance = $1 WHERE phone_number = $2", [$new_balance, $number]);
+    if (!$up) {
+        echo json_encode(['status' => 'error', 'message' => 'Update failed']);
+        return;
+    }
+
+    echo json_encode([
+        'status' => 'success',
+        'new_balance' => number_format($new_balance, 2, '.', ''),
+        'message' => 'Balance added'
     ]);
 }
 
