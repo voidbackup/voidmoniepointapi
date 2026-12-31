@@ -231,6 +231,7 @@ function handle_history() {
     if ($action === 'add') {
         $r_name = trim($body['r_name'] ?? ($body['name'] ?? ''));
         $r_bankname = trim($body['r_bankname'] ?? '');
+        $r_number = trim($body['r_number'] ?? '');
         $amount = (float)($body['amount'] ?? 0);
         $type = strtolower(trim($body['type'] ?? 'credit'));
         $status = trim($body['status'] ?? 'success');
@@ -246,12 +247,17 @@ function handle_history() {
         echo json_encode([
             'status' => 'success',
             'message' => 'Transaction added',
-            'id' => (int)pg_fetch_result($ins, 0, 'id')
+            'transaction' => [
+                'amount' => (string)$amount,
+                'datetime' => date('Y-m-d\TH:i:s'),
+                'r_name' => $r_name,
+                'r_bankname' => $r_bankname,
+                'r_number' => $r_number,
+            ]
         ]);
         return;
     }
 
-    // get_all
     $res = pg_query_params($conn, "SELECT id, passcode FROM opay_users WHERE phone_number = $1 LIMIT 1", [$number]);
     if (!$res || pg_num_rows($res) == 0) { echo json_encode([]); return; }
     $u = pg_fetch_assoc($res);
