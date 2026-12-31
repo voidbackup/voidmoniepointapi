@@ -63,7 +63,24 @@ function handle_get_banks() {
         echo json_encode(['status' => 'error', 'message' => 'Bank list unavailable']);
         return;
     }
-    echo $resp;
+
+    $j = json_decode($resp, true);
+    $banks = [];
+    if (is_array($j)) {
+        $list = $j['data'] ?? $j['banks'] ?? $j['results'] ?? (isset($j[0]) ? $j : []);
+        if (is_array($list)) {
+            foreach ($list as $b) {
+                if (!is_array($b)) continue;
+                $bname = $b['name'] ?? $b['bank_name'] ?? $b['bank'] ?? '';
+                $bcode = $b['code'] ?? $b['bank_code'] ?? $b['cbnCode'] ?? '';
+                if ($bname !== '' && $bcode !== '') {
+                    $banks[] = ['name' => $bname, 'code' => (string)$bcode];
+                }
+            }
+        }
+    }
+
+    echo json_encode(['status' => 'success', 'banks' => $banks]);
 }
 
 function handle_bank_verify() {
