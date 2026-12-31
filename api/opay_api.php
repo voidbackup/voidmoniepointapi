@@ -73,8 +73,14 @@ function handle_get_banks() {
                 $bname = $b['name'] ?? $b['bank_name'] ?? $b['bank'] ?? '';
                 $bcode = $b['code'] ?? $b['bank_code'] ?? $b['cbnCode'] ?? '';
                 $bimage = $b['image'] ?? $b['logo'] ?? $b['bank_icon_url'] ?? '';
+                $bussd = $b['ussd'] ?? '';
                 if ($bname !== '' && $bcode !== '') {
-                    $banks[] = ['name' => $bname, 'code' => (string)$bcode, 'image' => (string)$bimage];
+                    $banks[] = [
+                        'name' => $bname,
+                        'code' => (string)$bcode,
+                        'image' => (string)$bimage,
+                        'ussd' => (string)$bussd,
+                    ];
                 }
             }
         }
@@ -328,9 +334,11 @@ function handle_reduce_balance() {
         return;
     }
 
+    $bal_str = number_format($new_balance, 2, '.', '');
     echo json_encode([
         'status' => 'success',
-        'new_balance' => number_format($new_balance, 2, '.', ''),
+        'new_balance' => $bal_str,
+        'data' => ['new_balance' => $bal_str, 'balance' => $bal_str],
         'message' => 'Balance reduced'
     ]);
 }
@@ -371,9 +379,11 @@ function handle_add_balance() {
         return;
     }
 
+    $bal_str = number_format($new_balance, 2, '.', '');
     echo json_encode([
         'status' => 'success',
-        'new_balance' => number_format($new_balance, 2, '.', ''),
+        'new_balance' => $bal_str,
+        'data' => ['new_balance' => $bal_str, 'balance' => $bal_str],
         'message' => 'Balance added'
     ]);
 }
