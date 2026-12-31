@@ -229,9 +229,10 @@ function handle_history() {
     }
 
     if ($action === 'add') {
-        $r_name = trim($body['r_name'] ?? ($body['name'] ?? ''));
+        $r_name = trim($body['r_name'] ?? '');
         $r_bankname = trim($body['r_bankname'] ?? '');
         $r_number = trim($body['r_number'] ?? '');
+        $sender_name = trim($body['name'] ?? $r_name);
         $amount = (float)($body['amount'] ?? 0);
         $type = strtolower(trim($body['type'] ?? 'credit'));
         $status = trim($body['status'] ?? 'success');
@@ -250,6 +251,7 @@ function handle_history() {
             'transaction' => [
                 'amount' => (string)$amount,
                 'datetime' => date('Y-m-d\TH:i:s'),
+                'name' => $sender_name,
                 'r_name' => $r_name,
                 'r_bankname' => $r_bankname,
                 'r_number' => $r_number,
