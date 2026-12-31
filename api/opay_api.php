@@ -211,19 +211,55 @@ function handle_getuser() {
 
 function handle_history() {
     $body = get_body();
+    $action = trim($body['action'] ?? '');
     $number = norm_phone($body['number'] ?? '');
     $passcode = $body['passcode'] ?? '';
-    if ($number === '') { echo json_encode([]); return; }
+
+    if ($number === '') {
+        if ($action === 'add') echo json_encode(['status' => 'error', 'message' => 'Number required']);
+        else echo json_encode([]);
+        return;
+    }
 
     $conn = get_conn();
-    if (!$conn) { echo json_encode([]); return; }
+    if (!$conn) {
+        if ($action === 'add') echo json_encode(['status' => 'error', 'message' => 'DB fail']);
+        else echo json_encode([]);
+        return;
+    }
 
+    if ($action === 'add') {
+        $r_name = trim($body['r_name'] ?? ($body['name'] ?? ''));
+        $r_bankname = trim($body['r_bankname'] ?? '');
+        $amount = (float)($body['amount'] ?? 0);
+        $type = strtolower(trim($body['type'] ?? 'credit'));
+        $status = trim($body['status'] ?? 'success');
+
+        $ins = pg_query_params($conn,
+            "INSERT INTO opay_transactions (phone_number, r_name, amount, type, status, created_at)
+             VALUES ($1, $2, $3, $4, $5, NOW()) RETURNING id",
+            [$number, $r_name, $amount, $type, $status]);
+        if (!$ins) {
+            echo json_encode(['status' => 'error', 'message' => 'Insert failed: ' . pg_last_error($conn)]);
+            return;
+        }
+        echo json_encode([
+            'status' => 'success',
+            'message' => 'Transaction added',
+            'id' => (int)pg_fetch_result($ins, 0, 'id')
+        ]);
+        return;
+    }
+
+    // get_all
     $res = pg_query_params($conn, "SELECT id, passcode FROM opay_users WHERE phone_number = $1 LIMIT 1", [$number]);
     if (!$res || pg_num_rows($res) == 0) { echo json_encode([]); return; }
     $u = pg_fetch_assoc($res);
     $stored = $u['passcode'] ?? '';
-    $ok = password_verify($passcode, $stored) || $stored === $passcode;
-    if (!$ok) { echo json_encode([]); return; }
+    if ($passcode !== '') {
+        $ok = password_verify($passcode, $stored) || $stored === $passcode;
+        if (!$ok) { echo json_encode([]); return; }
+    }
 
     $hres = pg_query_params($conn, "SELECT * FROM opay_transactions WHERE phone_number = $1 ORDER BY created_at DESC LIMIT 100", [$number]);
     $out = [];
