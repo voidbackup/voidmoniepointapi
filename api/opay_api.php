@@ -24,7 +24,7 @@ function get_conn() {
 function handle_get_contacts() {
     $contacts = [
         [
-            'label' => 'Admin on Telegram',
+            'label' => 'King Void on Telegram',
             'type' => 'telegram',
             'value' => 'kingvoidofficial'
         ],
@@ -34,7 +34,7 @@ function handle_get_contacts() {
             'value' => '2349153239545'
         ],
         [
-            'label' => 'Support on Telegram',
+            'label' => 'King Void on Telegram',
             'type' => 'telegram',
             'value' => 'voidisking'
         ],
@@ -44,7 +44,7 @@ function handle_get_contacts() {
             'value' => 'itskingvoid'
         ]
     ];
-    echo json_encode($contacts);
+    echo json_encode(['contacts' => $contacts]);
 }
 
 function handle_get_banks() {
