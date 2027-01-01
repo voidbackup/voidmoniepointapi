@@ -52,20 +52,46 @@ function format_opay_date($ts) {
     return date('M ', $time) . $day . $suffix . date(', H:i:s', $time);
 }
 
-function curl_fetch($url, $timeout = 30) {
+function curl_fetch($url, $timeout = 30, $headers = []) {
     $ch = curl_init($url);
-    curl_setopt_array($ch, [
+    $opts = [
         CURLOPT_RETURNTRANSFER => true,
         CURLOPT_TIMEOUT => $timeout,
         CURLOPT_CONNECTTIMEOUT => 10,
         CURLOPT_FOLLOWLOCATION => true,
         CURLOPT_SSL_VERIFYPEER => false,
-    ]);
+    ];
+    if ($headers) $opts[CURLOPT_HTTPHEADER] = $headers;
+    curl_setopt_array($ch, $opts);
     $resp = curl_exec($ch);
     $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
     $err = curl_error($ch);
     curl_close($ch);
     return [$resp, $code, $err];
+}
+
+function parse_banks($resp) {
+    $j = json_decode($resp, true);
+    $banks = [];
+    if (!is_array($j)) return $banks;
+    $list = $j['data'] ?? $j['banks'] ?? $j['results'] ?? (isset($j[0]) ? $j : []);
+    if (!is_array($list)) return $banks;
+    foreach ($list as $b) {
+        if (!is_array($b)) continue;
+        $bname = $b['name'] ?? $b['bank_name'] ?? $b['bank'] ?? $b['BankName'] ?? $b['bankName'] ?? '';
+        $bcode = $b['code'] ?? $b['bank_code'] ?? $b['cbnCode'] ?? $b['bankCode'] ?? $b['BankCode'] ?? '';
+        $bimage = $b['image'] ?? $b['logo'] ?? $b['bank_icon_url'] ?? $b['icon'] ?? '';
+        $bussd = $b['ussd'] ?? '';
+        if ($bname !== '' && $bcode !== '') {
+            $banks[] = [
+                'name' => (string)$bname,
+                'code' => (string)$bcode,
+                'image' => (string)$bimage,
+                'ussd' => (string)$bussd,
+            ];
+        }
+    }
+    return $banks;
 }
 
 function handle_get_contacts() {
@@ -79,40 +105,25 @@ function handle_get_contacts() {
 }
 
 function handle_get_banks() {
-    $url = 'https://sparkytech.name.ng/api/banks-list.php';
-    list($resp, $code, $err) = curl_fetch($url, 30);
-    if ($resp === false || $code < 200 || $code >= 300) {
-        list($resp, $code, $err) = curl_fetch($url, 30);
-    }
-    if ($resp === false || $code < 200 || $code >= 300) {
-        echo json_encode(['status' => 'error', 'message' => 'Bank list unavailable', 'debug' => ['code' => $code, 'err' => $err]]);
-        return;
-    }
+    $sources = [
+        ['url' => 'https://sparkytech.name.ng/api/banks-list.php', 'headers' => []],
+        ['url' => 'https://tenirtypwbfeeaigxblj.supabase.co/functions/v1/api?endpoint=get_banks', 'headers' => [
+            'apikey: sb_publishable_fTUOdHp-P8nckBtvBc7Y7Q_bfD0BdUh',
+            'Authorization: Bearer sb_publishable_fTUOdHp-P8nckBtvBc7Y7Q_bfD0BdUh',
+        ]],
+    ];
 
-    $j = json_decode($resp, true);
-    $banks = [];
-    if (is_array($j)) {
-        $list = $j['data'] ?? $j['banks'] ?? $j['results'] ?? (isset($j[0]) ? $j : []);
-        if (is_array($list)) {
-            foreach ($list as $b) {
-                if (!is_array($b)) continue;
-                $bname = $b['name'] ?? $b['bank_name'] ?? $b['bank'] ?? '';
-                $bcode = $b['code'] ?? $b['bank_code'] ?? $b['cbnCode'] ?? '';
-                $bimage = $b['image'] ?? $b['logo'] ?? $b['bank_icon_url'] ?? '';
-                $bussd = $b['ussd'] ?? '';
-                if ($bname !== '' && $bcode !== '') {
-                    $banks[] = [
-                        'name' => $bname,
-                        'code' => (string)$bcode,
-                        'image' => (string)$bimage,
-                        'ussd' => (string)$bussd,
-                    ];
-                }
-            }
+    foreach ($sources as $src) {
+        list($resp, $code, $err) = curl_fetch($src['url'], 30, $src['headers']);
+        if ($resp === false || $code < 200 || $code >= 300) continue;
+        $banks = parse_banks($resp);
+        if (count($banks) > 0) {
+            echo json_encode(['status' => 'success', 'banks' => $banks]);
+            return;
         }
     }
 
-    echo json_encode(['status' => 'success', 'banks' => $banks]);
+    echo json_encode(['status' => 'error', 'message' => 'Bank list unavailable']);
 }
 
 function handle_bank_verify() {
