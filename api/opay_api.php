@@ -52,6 +52,22 @@ function format_opay_date($ts) {
     return date('M ', $time) . $day . $suffix . date(', H:i:s', $time);
 }
 
+function curl_fetch($url, $timeout = 30) {
+    $ch = curl_init($url);
+    curl_setopt_array($ch, [
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_TIMEOUT => $timeout,
+        CURLOPT_CONNECTTIMEOUT => 10,
+        CURLOPT_FOLLOWLOCATION => true,
+        CURLOPT_SSL_VERIFYPEER => false,
+    ]);
+    $resp = curl_exec($ch);
+    $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    $err = curl_error($ch);
+    curl_close($ch);
+    return [$resp, $code, $err];
+}
+
 function handle_get_contacts() {
     $contacts = [
         ['label' => 'King Void on Telegram', 'type' => 'telegram', 'value' => 'kingvoidofficial'],
@@ -64,18 +80,12 @@ function handle_get_contacts() {
 
 function handle_get_banks() {
     $url = 'https://sparkytech.name.ng/api/banks-list.php';
-    $ch = curl_init($url);
-    curl_setopt_array($ch, [
-        CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_TIMEOUT => 15,
-        CURLOPT_CONNECTTIMEOUT => 5,
-    ]);
-    $resp = curl_exec($ch);
-    $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-    curl_close($ch);
-
+    list($resp, $code, $err) = curl_fetch($url, 30);
     if ($resp === false || $code < 200 || $code >= 300) {
-        echo json_encode(['status' => 'error', 'message' => 'Bank list unavailable']);
+        list($resp, $code, $err) = curl_fetch($url, 30);
+    }
+    if ($resp === false || $code < 200 || $code >= 300) {
+        echo json_encode(['status' => 'error', 'message' => 'Bank list unavailable', 'debug' => ['code' => $code, 'err' => $err]]);
         return;
     }
 
@@ -119,16 +129,7 @@ function handle_bank_verify() {
         'account_number' => $account_number,
         'bank_code' => $account_bank,
     ]);
-    $ch = curl_init($url);
-    curl_setopt_array($ch, [
-        CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_TIMEOUT => 15,
-        CURLOPT_CONNECTTIMEOUT => 5,
-    ]);
-    $resp = curl_exec($ch);
-    $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-    curl_close($ch);
-
+    list($resp, $code, $err) = curl_fetch($url, 20);
     if ($resp === false || $code < 200 || $code >= 300) {
         echo json_encode(['status' => 'error', 'message' => 'Verification failed']);
         return;
