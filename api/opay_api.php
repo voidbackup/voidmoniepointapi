@@ -36,6 +36,22 @@ function norm_phone($n) {
     return $n;
 }
 
+function format_opay_date($ts) {
+    if (!$ts) return '';
+    $time = strtotime($ts);
+    if (!$time) return (string)$ts;
+    $day = (int)date('j', $time);
+    $suffix = 'th';
+    if (!in_array(($day % 100), [11, 12, 13])) {
+        switch ($day % 10) {
+            case 1: $suffix = 'st'; break;
+            case 2: $suffix = 'nd'; break;
+            case 3: $suffix = 'rd'; break;
+        }
+    }
+    return date('M ', $time) . $day . $suffix . date(', H:i:s', $time);
+}
+
 function handle_get_contacts() {
     $contacts = [
         ['label' => 'King Void on Telegram', 'type' => 'telegram', 'value' => 'kingvoidofficial'],
@@ -232,7 +248,7 @@ function handle_history() {
         $r_name = trim($body['r_name'] ?? '');
         $r_bankname = trim($body['r_bankname'] ?? '');
         $r_number = trim($body['r_number'] ?? '');
-        $sender_name = trim($body['name'] ?? $r_name);
+        $sender_name = trim($body['name'] ?? '');
         $amount = (float)($body['amount'] ?? 0);
         $type = strtolower(trim($body['type'] ?? 'credit'));
         $status = trim($body['status'] ?? 'success');
@@ -278,7 +294,7 @@ function handle_history() {
                 'amount' => number_format((float)($r['amount'] ?? 0), 2, '.', ''),
                 'type' => $r['type'] ?? '',
                 'status' => $r['status'] ?? 'success',
-                'datetime' => $r['created_at'] ?? ''
+                'datetime' => format_opay_date($r['created_at'] ?? '')
             ];
         }
     }
