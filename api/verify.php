@@ -8,7 +8,7 @@ $secret  = getenv('PAYSTACK_SECRET') ?: '';
 
 if (empty($account)) {
     echo json_encode([
-        'status' => 'error',
+        'status' => 'error ',
         'status ' => 'error ',
         'success' => false,
         'account_name' => '',
@@ -21,7 +21,7 @@ if (empty($account)) {
 }
 if ($secret === '') {
     echo json_encode([
-        'status' => 'error',
+        'status' => 'error ',
         'status ' => 'error ',
         'success' => false,
         'account_name' => '',
@@ -56,7 +56,7 @@ $name = $data['data']['account_name'] ?? '';
 
 if ($name !== '') {
     echo json_encode([
-        'status' => 'success',
+        'status' => 'success ',
         'status ' => 'success ',
         'success' => true,
         'account_name' => $name,
@@ -69,7 +69,7 @@ if ($name !== '') {
 }
 
 echo json_encode([
-    'status' => 'error',
+    'status' => 'error ',
     'status ' => 'error ',
     'success' => false,
     'account_name' => '',
