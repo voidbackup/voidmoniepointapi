@@ -15,4 +15,19 @@ if (!empty($phone)) {
         while ($r = pg_fetch_assoc($res)) $out[] = $r;
     }
 }
+
+// active broadcasts — visible to everyone
+$bres = pg_query($conn, "SELECT id, title, body, created_at FROM broadcasts WHERE active = 1 ORDER BY created_at DESC LIMIT 20");
+if ($bres) {
+    while ($r = pg_fetch_assoc($bres)) {
+        $out[] = [
+            'id' => -1 * (int)$r['id'], // negative id to avoid collision with user notifications
+            'title' => $r['title'],
+            'body' => $r['body'],
+            'created_at' => $r['created_at'],
+            'is_broadcast' => true
+        ];
+    }
+}
+
 echo json_encode(['status' => 'success', 'success' => true, 'data' => $out]);
