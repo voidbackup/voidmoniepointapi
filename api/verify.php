@@ -7,11 +7,29 @@ $bank    = trim($_POST['bank_code'] ?? $_GET['bank_code'] ?? '');
 $secret  = getenv('PAYSTACK_SECRET') ?: '';
 
 if (empty($account)) {
-    echo json_encode(['status' => 'error', 'success' => false, 'account_name' => '', 'account_number' => '', 'bank_name' => '', 'bank_code' => $bank, 'message' => 'Account number is required.']);
+    echo json_encode([
+        'status' => 'error',
+        'status ' => 'error ',
+        'success' => false,
+        'account_name' => '',
+        'account_number' => '',
+        'bank_name' => '',
+        'bank_code' => $bank,
+        'message' => 'Account number is required.'
+    ]);
     exit;
 }
 if ($secret === '') {
-    echo json_encode(['status' => 'error', 'success' => false, 'account_name' => '', 'account_number' => $account, 'bank_name' => '', 'bank_code' => $bank, 'message' => 'Server key not configured.']);
+    echo json_encode([
+        'status' => 'error',
+        'status ' => 'error ',
+        'success' => false,
+        'account_name' => '',
+        'account_number' => $account,
+        'bank_name' => '',
+        'bank_code' => $bank,
+        'message' => 'Server key not configured.'
+    ]);
     exit;
 }
 
@@ -34,12 +52,14 @@ $http = curl_getinfo($ch, CURLINFO_HTTP_CODE);
 curl_close($ch);
 
 $data = json_decode($resp, true);
+$name = $data['data']['account_name'] ?? '';
 
-if (!empty($data['status']) && !empty($data['data']['account_name'])) {
+if ($name !== '') {
     echo json_encode([
         'status' => 'success',
+        'status ' => 'success ',
         'success' => true,
-        'account_name' => $data['data']['account_name'],
+        'account_name' => $name,
         'account_number' => $data['data']['account_number'] ?? $account,
         'bank_name' => $data['data']['bank_id'] ?? '',
         'bank_code' => $bank,
@@ -50,6 +70,7 @@ if (!empty($data['status']) && !empty($data['data']['account_name'])) {
 
 echo json_encode([
     'status' => 'error',
+    'status ' => 'error ',
     'success' => false,
     'account_name' => '',
     'account_number' => $account,
