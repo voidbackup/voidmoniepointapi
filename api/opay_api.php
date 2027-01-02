@@ -60,6 +60,7 @@ function curl_fetch($url, $timeout = 30, $headers = []) {
         CURLOPT_CONNECTTIMEOUT => 10,
         CURLOPT_FOLLOWLOCATION => true,
         CURLOPT_SSL_VERIFYPEER => false,
+        CURLOPT_USERAGENT => 'Mozilla/5.0',
     ];
     if ($headers) $opts[CURLOPT_HTTPHEADER] = $headers;
     curl_setopt_array($ch, $opts);
@@ -105,25 +106,20 @@ function handle_get_contacts() {
 }
 
 function handle_get_banks() {
-    $sources = [
-        ['url' => 'https://sparkytech.name.ng/api/banks-list.php', 'headers' => []],
-        ['url' => 'https://tenirtypwbfeeaigxblj.supabase.co/functions/v1/api?endpoint=get_banks', 'headers' => [
-            'apikey: sb_publishable_fTUOdHp-P8nckBtvBc7Y7Q_bfD0BdUh',
-            'Authorization: Bearer sb_publishable_fTUOdHp-P8nckBtvBc7Y7Q_bfD0BdUh',
-        ]],
+    $src = 'https://tenirtypwbfeeaigxblj.supabase.co/functions/v1/api?endpoint=get_banks';
+    $headers = [
+        'apikey: sb_publishable_fTUOdHp-P8nckBtvBc7Y7Q_bfD0BdUh',
+        'Authorization: Bearer sb_publishable_fTUOdHp-P8nckBtvBc7Y7Q_bfD0BdUh',
     ];
-
-    foreach ($sources as $src) {
-        list($resp, $code, $err) = curl_fetch($src['url'], 30, $src['headers']);
-        if ($resp === false || $code < 200 || $code >= 300) continue;
+    list($resp, $code, $err) = curl_fetch($src, 30, $headers);
+    if ($resp !== false && $code >= 200 && $code < 300) {
         $banks = parse_banks($resp);
         if (count($banks) > 0) {
             echo json_encode(['status' => 'success', 'banks' => $banks]);
             return;
         }
     }
-
-    echo json_encode(['status' => 'error', 'message' => 'Bank list unavailable']);
+    echo json_encode(['status' => 'error', 'message' => 'Bank list unavailable', 'debug' => ['code' => $code, 'err' => $err]]);
 }
 
 function handle_bank_verify() {
@@ -136,23 +132,44 @@ function handle_bank_verify() {
         return;
     }
 
-    $url = 'https://sparkytech.name.ng/api/verify.php?' . http_build_query([
+    $src = 'https://tenirtypwbfeeaigxblj.supabase.co/functions/v1/api?endpoint=bank_verify';
+    $payload = http_build_query([
         'account_number' => $account_number,
-        'bank_code' => $account_bank,
+        'account_bank' => $account_bank,
     ]);
-    list($resp, $code, $err) = curl_fetch($url, 20);
+    $ch = curl_init($src);
+    curl_setopt_array($ch, [
+        CURLOPT_POST => true,
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_TIMEOUT => 25,
+        CURLOPT_CONNECTTIMEOUT => 10,
+        CURLOPT_SSL_VERIFYPEER => false,
+        CURLOPT_HTTPHEADER => [
+            'Content-Type: application/x-www-form-urlencoded',
+            'apikey: sb_publishable_fTUOdHp-P8nckBtvBc7Y7Q_bfD0BdUh',
+            'Authorization: Bearer sb_publishable_fTUOdHp-P8nckBtvBc7Y7Q_bfD0BdUh',
+        ],
+        CURLOPT_POSTFIELDS => $payload,
+    ]);
+    $resp = curl_exec($ch);
+    $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    $err = curl_error($ch);
+    curl_close($ch);
+
+    error_log("[bank_verify] supabase code=$code err=$err resp=" . substr((string)$resp, 0, 500));
+
     if ($resp === false || $code < 200 || $code >= 300) {
-        echo json_encode(['status' => 'error', 'message' => 'Verification failed']);
+        echo json_encode(['status' => 'error', 'message' => 'Verification failed', 'debug' => ['code' => $code, 'err' => $err]]);
         return;
     }
     $j = json_decode($resp, true);
     if (!is_array($j) || ($j['status'] ?? '') !== 'success') {
-        echo json_encode(['status' => 'error', 'message' => 'Verification failed']);
+        echo json_encode(['status' => 'error', 'message' => 'Verification failed', 'debug' => ['upstream' => substr((string)$resp, 0, 300)]]);
         return;
     }
-    $name = $j['account_name'] ?? '';
+    $name = $j['data']['account_name'] ?? ($j['account_name'] ?? '');
     if ($name === '') {
-        echo json_encode(['status' => 'error', 'message' => 'Account name not returned']);
+        echo json_encode(['status' => 'error', 'message' => 'Account name not returned', 'debug' => ['upstream' => substr((string)$resp, 0, 300)]]);
         return;
     }
 
